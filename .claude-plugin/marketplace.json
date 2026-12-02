@@ -1,0 +1,12 @@
+{
+  "name": "design-system-builder",
+  "owner": { "name": "diontugit" },
+  "plugins": [
+    {
+      "name": "design-system-builder",
+      "source": "./",
+      "description": "Create a complete design system in Claude from a short interview.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+/* Button */
+.fw-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; }
+.fw-button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.fw-button--sm { height: var(--size-control-sm); padding: 0 var(--space-3); font-size: 13px; }
+.fw-button--lg { height: var(--size-control-lg); padding: 0 var(--space-6); font-size: 15px; }
+.fw-button--full { display: flex; width: 100%; }
+.fw-button--primary { background: var(--primary); color: var(--on-primary); }
+.fw-button--primary:hover { background: var(--primary-hover); }
+.fw-button--primary:active { background: var(--primary-active); }
+.fw-button--secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.fw-button--secondary:hover { background: var(--surface-sunken); }
+.fw-button--secondary:active { background: var(--border); }
+.fw-button--ghost { background: transparent; color: var(--primary-text); }
+.fw-button--ghost:hover { background: var(--primary-soft); }
+.fw-button--ghost:active { background: var(--primary-soft); color: var(--text); }
+.fw-button--danger { background: var(--danger); color: var(--on-danger); }
+.fw-button--danger:hover { background: var(--danger-hover); }
+.fw-button--danger:active { background: var(--danger-active); }
+.fw-button:disabled:not(.is-loading) { background: var(--surface-sunken); color: var(--text-disabled); border-color: var(--border); cursor: not-allowed; }
+.fw-button.is-loading { cursor: progress; }
+.fw-button.is-loading .fw-button__label, .fw-button.is-loading .fw-icon { visibility: hidden; }
+.fw-button__spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: inherit; }
+
+/* IconButton */
+.fw-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control-md); height: var(--size-control-md); padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-muted); cursor: pointer; }
+.fw-icon-button--sm { width: var(--size-control-sm); height: var(--size-control-sm); border-radius: var(--radius-sm); }
+.fw-icon-button--lg { width: var(--size-control-lg); height: var(--size-control-lg); }
+.fw-icon-button:hover { background: var(--surface-sunken); color: var(--text); }
+.fw-icon-button:active { background: var(--border); }
+.fw-icon-button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.fw-icon-button--secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.fw-icon-button--primary { background: var(--primary); color: var(--on-primary); }
+.fw-icon-button--primary:hover { background: var(--primary-hover); color: var(--on-primary); }
+.fw-icon-button:disabled { background: transparent; color: var(--text-disabled); border-color: transparent; cursor: not-allowed; }
+
+/* Link */
+.fw-link { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: var(--radius-sm); cursor: pointer; }
+.fw-link:hover { text-decoration-thickness: 2px; }
+.fw-link:active { color: var(--text); }
+.fw-link:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.fw-link--standalone { font-weight: 600; text-decoration: none; }
+.fw-link--standalone:hover { text-decoration: underline; }
+.fw-link[aria-disabled="true"] { color: var(--text-disabled); pointer-events: none; text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fw-button, .fw-icon-button { transition: background-color var(--duration-fast, 120ms) var(--easing-standard, ease), color var(--duration-fast, 120ms) var(--easing-standard, ease); }
+}
