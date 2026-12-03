@@ -6,7 +6,7 @@
       "name": "design-system-builder",
       "source": "./",
       "description": "Create a complete design system in Claude from a short interview.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

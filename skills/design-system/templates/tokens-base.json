@@ -1,6 +1,6 @@
 {
  "spacing": {
-  "note": "4px base. {{Density note: comfortable or compact, and where.}}",
+  "note": "4px base. {{WRITE: Density note: comfortable or compact, and where.}}",
   "tokens": [
    {
     "name": "space-1",
@@ -55,7 +55,7 @@
   ]
  },
  "radius": {
-  "note": "{{Radius character in the brand's words, e.g. 'Soft but not bubbly'.}}",
+  "note": "{{WRITE: Radius character in the brand's words, e.g. 'Soft but not bubbly'.}}",
   "tokens": [
    {
     "name": "radius-none",
@@ -85,7 +85,7 @@
   ]
  },
  "shadow": {
-  "note": "{{Resting style, e.g. 'Borders at rest; shadows only for layers that float.'}} Dark theme uses darker, tighter shadows.",
+  "note": "{{WRITE: Resting style, e.g. 'Borders at rest; shadows only for layers that float.'}} Dark theme uses darker, tighter shadows.",
   "tokens": [
    {
     "name": "shadow-sm",
@@ -159,7 +159,7 @@
   ]
  },
  "duration": {
-  "note": "{{Motion character, e.g. 'Quick and calm; no bounce'.}}",
+  "note": "{{WRITE: Motion character, e.g. 'Quick and calm; no bounce'.}}",
   "tokens": [
    {
     "name": "duration-fast",
@@ -259,7 +259,7 @@
   {
    "name": "Display",
    "family": "display",
-   "note": "{{=DISPLAY}} for titles: {{why the display face fits the brand}}.",
+   "note": "{{=DISPLAY}} for titles: {{WRITE: why the display face fits the brand}}.",
    "styles": [
     {
      "name": "display",

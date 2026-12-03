@@ -9,7 +9,7 @@ var F = window.{{=NS}}, h = React.createElement;
 function Demo() { var s = React.useState(['t1']); function t(k) { s[1](s[0].indexOf(k) === -1 ? s[0].concat([k]) : s[0].filter(function (x) { return x !== k; })); }
   return h('div', { className: 'fw-demo fw-demo--col' },
     h('div', { className: 'fw-demo', style: { padding: 0, gap: 'var(--space-2)' } }, [['t1', '{{Food}}'], ['t2', '{{Hikes}}'], ['t3', '{{Museums}}']].map(function (p) { return h(F.Tag, { key: p[0], selected: s[0].indexOf(p[0]) !== -1, onClick: function () { t(p[0]); } }, p[1]); }), h(F.Tag, { selected: false, disabled: true }, '{{Nightlife}}')),
-    h('div', { className: 'fw-demo', style: { padding: 0, gap: 'var(--space-2)' } }, h(F.Tag, { icon: 'map-pin', onRemove: function () {} }, '{{Alfama}}'), h(F.Tag, { icon: 'map-pin', onRemove: function () {} }, '{{Belém}}'))); }
+    h('div', { className: 'fw-demo', style: { padding: 0, gap: 'var(--space-2)' } }, h(F.Tag, { icon: '{{icon:map-pin}}', onRemove: function () {} }, '{{Alfama}}'), h(F.Tag, { icon: '{{icon:map-pin}}', onRemove: function () {} }, '{{Belém}}'))); }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>
 </body>

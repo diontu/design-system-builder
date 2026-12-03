@@ -34,6 +34,23 @@ STATUS_DEFAULT = {  # (L, C, H) of the base; deliberately not red/green-only
     "danger": (0.56, 0.19, 27),
     "info": (0.56, 0.13, 250),
 }
+# Hue range each status may move within and still read as itself.
+STATUS_RANGE = {"success": (120, 185), "warning": (42, 105), "danger": (12, 40), "info": (190, 285)}
+MIN_GAP = 30          # from brand hues
+MIN_STATUS_GAP = 20   # between status hues (they also differ in lightness and always carry an icon or word)
+
+
+def pick_status_hue(s, default_h, avoid_brand, avoid_status):
+    """Smallest move from the default hue, inside the status's range, that clears the brand and other status hues."""
+    lo, hi = STATUS_RANGE[s]
+    for step in range(0, 181):
+        for h in (default_h + step, default_h - step):
+            if lo <= h <= hi and all(hue_dist(h, x) >= MIN_GAP for x in avoid_brand) \
+                    and all(hue_dist(h, x) >= MIN_STATUS_GAP for x in avoid_status):
+                return h
+    return None
+
+
 ROLE_PURPOSE = {
     "primary": "the main brand color: the one primary action per view, selected and active states",
     "secondary": "supporting brand color: secondary emphasis, illustrations, charts, selected chips",
@@ -97,6 +114,7 @@ def main():
     ap.add_argument("--neutral-chroma", type=float, default=0.012)
     for s in STATUS_DEFAULT:
         ap.add_argument(f"--{s}")
+    ap.add_argument("--no-auto-status", action="store_true", help="keep default status hues even when they clash")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -120,11 +138,19 @@ def main():
     scales["neutral"] = neutral_scale(nh, a.neutral_chroma)
     scales["neutral"][0] = "#ffffff"
 
+    shifted = []
     for s, default in STATUS_DEFAULT.items():
         given = getattr(a, s)
         if given:
             scales[s], anchors[s], lch[s] = make_scale(given)
         else:
+            avoid = [lch[b][2] for b in ("primary", "secondary", "accent") if lch[b][1] > 0.06]
+            others = [lch[x][2] if x in lch else STATUS_DEFAULT[x][2] for x in STATUS_DEFAULT if x != s]
+            h = default[2] if a.no_auto_status else pick_status_hue(s, default[2], avoid, others)
+            if h is not None and h != default[2]:
+                shifted.append(f"{s} moved from hue {default[2]} to {h:.0f} to stay {MIN_GAP}deg+ from the brand colors "
+                               f"(pass --{s} to choose it yourself)")
+                default = (default[0], default[1], h)
             scales[s], _, lch[s] = make_scale(lch=default)
             anchors[s] = None
         for brand in ("primary", "secondary", "accent"):
@@ -277,6 +303,7 @@ def main():
         "pairs": b.pairs,
         "anchors": {k: v for k, v in anchors.items() if v},
         "warnings": warnings,
+        "shifted": shifted,
     }
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:
@@ -284,6 +311,8 @@ def main():
     print(f"wrote {a.out}: {len(b.tokens)} color tokens, {len(b.pairs)} contrast pairs")
     for k, v in out["anchors"].items():
         print(f"  {k}: brand hex kept exact at {k}-{v}")
+    for s in shifted:
+        print("  SHIFTED:", s)
     for w in warnings:
         print("  WARNING:", w)
 

@@ -10,7 +10,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className
   h(F.Tabs, { label: '{{Trip sections}}', defaultValue: 'plan', items: [
     { value: 'plan', label: '{{Itinerary}}', content: h('p', { style: { margin: 0 } }, '{{Day 1 · Alfama walk, then dinner at Taberna da Rua.}}') },
     { value: 'votes', label: '{{Votes}}', count: 3 }, { value: 'costs', label: '{{Costs}}' }, { value: 'photos', label: '{{Photos}}', disabled: true }] }),
-  h(F.Tabs, { label: '{{View}}', variant: 'contained', defaultValue: 'list', items: [{ value: 'list', label: '{{List}}', icon: 'menu' }, { value: 'map', label: '{{Map}}', icon: 'map-pin' }] })
+  h(F.Tabs, { label: '{{View}}', variant: 'contained', defaultValue: 'list', items: [{ value: 'list', label: '{{List}}', icon: 'menu' }, { value: 'map', label: '{{Map}}', icon: '{{icon:map-pin}}' }] })
 ));
 </script>
 </body>

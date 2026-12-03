@@ -7,17 +7,22 @@
       --primary "#1f5fa8" [--secondary …] [--accent …] [--neutral-hue …] [--neutral-chroma …] \\
       [--success …] [--warning …] [--danger …] [--info …]
   python3 build.py docs <dir> [--allow word,word]
-  python3 build.py check <dir> [--only Button,Select] [--allow word,word]
+  python3 build.py check <dir> [--full] [--only Button,Select] [--allow word,word]
 
 setup   scaffolds src/ (all 38 components), makes the palette, downloads fonts and
         Lucide icons, writes project/tokens.json (palette + foundation defaults + type)
         and build/contrast-pairs.json, copies the docs templates to build/docs/ and
-        writes build/copy.json: every piece of example wording, keyed by component.
+        writes build/copy.json (every piece of example wording, keyed by component or
+        doc) and build/copy-guide.md (each string in context). Status colors that
+        clash with the brand are shifted automatically and reported.
         Re-running setup keeps src/, build/docs/ and the values already in copy.json.
 docs    fills build/docs/ with build/copy.json → project/components/<Comp>/README.md
-        and preview.html (and the type samples in tokens.json). Fails if a key has no
+        and preview.html, project/accessibility.md and layout.md (with a contrast
+        table measured from the tokens), and the type samples in tokens.json. Fails if a key has no
         value or the sample brand's wording is left over.
 check   docs + assemble + contrast + lint + render, with one short summary.
+        Renders only previews whose inputs changed since they last rendered
+        cleanly; --full renders all of them (required before publishing).
         Exit 0 only when everything passes.
 
 Edit build/copy.json and build/docs/<Comp>/* — not project/components/<Comp>/*,
@@ -37,7 +42,7 @@ SKILL = os.path.dirname(HERE)
 TEMPLATES = os.path.join(SKILL, "templates")
 PALETTE_FLAGS = ["primary", "secondary", "accent", "neutral-hue", "neutral-chroma", "success", "warning", "danger", "info"]
 MARK = re.compile(r"\{\{([^=}][^}]*)\}\}")
-VAR = re.compile(r"\{\{=([A-Z0-9]+)\}\}")
+VAR = re.compile(r"\{\{=([A-Z0-9_]+)\}\}")
 # Wording from the sample brand the templates were made from (a trip planner).
 # Any of it left in the output means a value in copy.json wasn't rewritten.
 SAMPLE_STRONG = re.compile(r"\b(trips?|itinerar\w*|fernway|sintra|lisbon|bel[ée]m|maya|jonas|priya|cabin|big sur|hikes?|past[ée]is|porto)\b", re.I)
@@ -116,6 +121,7 @@ def setup(a):
     if r.returncode:
         sys.exit("setup: make_palette failed:\n" + r.stdout + r.stderr)
     warnings = [l.strip() for l in r.stdout.splitlines() if "WARNING" in l]
+    shifted = [l.strip() for l in r.stdout.splitlines() if "SHIFTED" in l]
     pal = load(pal_path)
     # 3. fonts
     fonts = []
@@ -178,12 +184,15 @@ def setup(a):
         prev = copy.get(comp, {})
         copy[comp] = {k: prev.get(k, k) for k in keys}
     save(copy_path, copy)
+    write_copy_guide(docs, os.path.join(build, "copy-guide.md"))
     n = sum(len(v) for v in copy.values())
     print(f"setup: src/ scaffolded (prefix {a.prefix}); palette {len(pal['color']['tokens'])} tokens; "
           f"{len(fonts)} font files; {icon_note or 'icons fetched'}")
     print(f"setup: wrote project/tokens.json, build/contrast-pairs.json, build/docs/ and build/copy.json ({n} strings in {len(copy)} groups)")
+    for s in shifted:
+        print("  " + s)
     for w in warnings:
-        print("  " + w + "  ← resolve: shift the status color with its flag and re-run setup, or document it")
+        print("  " + w + "  ← no automatic fix: decide it (re-run setup with the status flag) or say why in the README")
     print("next: set the brand dials in src/styles/00-base.css, rewrite build/copy.json for the brand, "
           "edit tokens.json usage notes, then build.py check")
 
@@ -211,6 +220,13 @@ def collect_marks(docs, tokens_path):
                         keys.append(k)
         if keys:
             out[comp] = keys
+    for p in sorted(glob.glob(os.path.join(docs, "project", "*.md"))):
+        keys = []
+        for k in MARK.findall(open(p, encoding="utf-8").read()):
+            if k not in keys:
+                keys.append(k)
+        if keys:
+            out[os.path.basename(p)] = keys
     if os.path.exists(tokens_path):
         keys = []
         for k in MARK.findall(open(tokens_path, encoding="utf-8").read()):
@@ -219,6 +235,75 @@ def collect_marks(docs, tokens_path):
         if keys:
             out["tokens"] = keys
     return out
+
+
+CONTRAST_ROWS = [  # (foreground, backgrounds, floor, note)
+    ("text", ["bg", "surface"], 4.5, ""),
+    ("text-muted", ["surface", "surface-sunken"], 4.5, ""),
+    ("on-primary", ["primary"], 4.5, ""),
+    ("primary-text", ["surface", "primary-soft"], 4.5, ""),
+    ("secondary-text", ["secondary-soft"], 4.5, ""),
+    ("accent-text", ["accent-soft"], 4.5, ""),
+    ("success-text", ["success-soft"], 4.5, ""),
+    ("warning-text", ["warning-soft"], 4.5, ""),
+    ("danger-text", ["danger-soft"], 4.5, ""),
+    ("info-text", ["info-soft"], 4.5, ""),
+    ("text-inverse", ["surface-inverse"], 4.5, " (toasts, tooltips)"),
+    ("border-strong", ["surface"], 3, " (control edges)"),
+    ("focus", ["bg", "surface-raised"], 3, ""),
+]
+
+
+def contrast_table(root):
+    """Markdown table of the key pairs, measured from project/tokens.json."""
+    sys.path.insert(0, HERE)
+    from colorlib import ColorTokens, contrast
+    tokens = load(os.path.join(root, "project", "tokens.json"))
+    if not tokens:
+        return ""
+    ct = ColorTokens(tokens)
+    themes = ct.themes[:2]
+    rows = ["| Pair | Floor | " + " | ".join(t.capitalize() for t in themes) + " |",
+            "|---|---|" + "---|" * len(themes)]
+    for fg, bgs, floor, note in CONTRAST_ROWS:
+        bgs = [b for b in bgs if b in ct.raw]
+        if fg not in ct.raw or not bgs:
+            continue
+        cells = []
+        for t in themes:
+            vals = []
+            for b in bgs:
+                f, g = ct.rgba(fg, t), ct.rgba(b, t)
+                vals.append(f"{contrast(f, g):.1f}" if f and g else "n/a")
+            cells.append(" / ".join(vals))
+        rows.append(f"| `{fg}` on " + " / ".join(f"`{b}`" for b in bgs) + f"{note} | {floor:g}:1 | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def write_copy_guide(docs_dir, guide_path):
+    """Each copy.json key with the line it sits on, so the copy can be rewritten in one read."""
+    out = ["# Where each copy.json string appears",
+           "",
+           "Rewrite the values in build/copy.json, not this file. Keys starting with `WRITE:` are",
+           "instructions: replace them with real text. `icon:` keys take a Lucide name that is in",
+           "assets/Icons (add more with setup --icons). Strings shown together must stay consistent.",
+           ""]
+    groups = [(os.path.basename(d.rstrip("/")), [os.path.join(d, "README.md"), os.path.join(d, "preview.html")])
+              for d in sorted(glob.glob(os.path.join(docs_dir, "components", "*/")))]
+    groups += [(os.path.basename(p), [p]) for p in sorted(glob.glob(os.path.join(docs_dir, "project", "*.md")))]
+    for name, files in groups:
+        lines = []
+        for p in files:
+            if not os.path.exists(p):
+                continue
+            for line in open(p, encoding="utf-8").read().split("\n"):
+                if MARK.search(line):
+                    s = re.sub(r"\s+", " ", line.strip())
+                    lines.append(f"- {os.path.basename(p)}: `{s[:300]}`")
+        if lines:
+            out += [f"## {name}", ""] + lines + [""]
+    with open(guide_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
 
 
 # ---------------------------------------------------------------- docs
@@ -233,7 +318,9 @@ def docs(a):
         sys.exit("docs: run build.py setup first")
     copy = load(os.path.join(root, "build", "copy.json"), {})
     allow = {w.lower() for w in (a.allow or "").split(",") if w}
-    env = {"NS": cfg["namespace"], "NAME": cfg["name"], "DISPLAY": cfg["display"], "BODY": cfg["body"]}
+    env = {"NS": cfg["namespace"], "NAME": cfg["name"], "DISPLAY": cfg["display"], "BODY": cfg["body"],
+           "PFX": cfg["prefix"], "CONTRAST_TABLE": contrast_table(root)}
+    icons_dir = os.path.join(root, "project", "assets", "Icons")
     problems, written = [], 0
 
     def fill(text, comp, js):
@@ -246,6 +333,10 @@ def docs(a):
                 problems.append(f"{comp}: no value for {k!r} in copy.json")
                 return k
             v = str(v)
+            if k.startswith("WRITE:") and (v == k or v.startswith("WRITE:")):
+                problems.append(f"{comp}: write this one for the brand: {k[6:].strip()!r}")
+            if k.startswith("icon:") and not os.path.exists(os.path.join(icons_dir, v + ".svg")):
+                problems.append(f"{comp}: icon {v!r} isn't in assets/Icons; pick a fetched one or add it with setup --icons")
             if v == k and SAMPLE_WEAK.search(k) and not any(w in k.lower() for w in allow):
                 problems.append(f"{comp}: {k!r} is still the sample brand's wording; rewrite it (or --allow the word if it fits this brand)")
             return js_escape(v) if js else v
@@ -272,6 +363,15 @@ def docs(a):
             with open(os.path.join(dest, fn), "w", encoding="utf-8") as f:
                 f.write(text)
             written += 1
+    for src in sorted(glob.glob(os.path.join(root, "build", "docs", "project", "*.md"))):
+        fn = os.path.basename(src)
+        text = fill(subst_vars(open(src, encoding="utf-8").read(), env), fn, False)
+        for m in SAMPLE_STRONG.finditer(text):
+            if m.group(0).lower() not in allow:
+                problems.append(f"{fn}: sample wording {m.group(0)!r} left in")
+        with open(os.path.join(root, "project", fn), "w", encoding="utf-8") as f:
+            f.write(text)
+        written += 1
     tokens_path = os.path.join(root, "project", "tokens.json")
     if os.path.exists(tokens_path):
         t = open(tokens_path, encoding="utf-8").read()
@@ -307,7 +407,7 @@ def check(a):
         lines = (r.stdout + r.stderr).strip().splitlines()
         print("\n".join(lines if r.returncode else lines[:1]))
     if results["assemble"]:
-        cmd = [script("render_check.py"), root, "--per-page", "20"] + (["--only", a.only] if a.only else [])
+        cmd = [script("render_check.py"), root, "--per-page", "20"] + (["--only", a.only] if a.only else []) + ([] if a.full else ["--changed"])
         r = run(cmd, quiet=True)
         results["render"] = r.returncode == 0
         print((r.stdout + r.stderr).strip())
@@ -342,6 +442,7 @@ def main():
         p.add_argument("--allow", help="comma-separated sample words that genuinely fit this brand")
         if name == "check":
             p.add_argument("--only")
+            p.add_argument("--full", action="store_true", help="render every preview (required before publishing)")
     a = ap.parse_args()
     if a.cmd == "setup":
         setup(a)

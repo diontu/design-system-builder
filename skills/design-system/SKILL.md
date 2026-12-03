@@ -37,6 +37,13 @@ wants to keep the source). Run scripts as `python3 <skill>/scripts/<name>.py`.
 
 ## Workflow
 
+**Read once, up front, in a single batch** (one tool call): `references/anti-patterns.md`,
+`foundations.md`, `color.md`, `components.md`, `content.md`, `templates/README.template.md`,
+and `references/interview.md` unless you already have a brief. Read the type's references
+in one more call right after step 2. Don't open `templates/docs/`, `templates/starter/` or
+`src/` to learn how they work: `build/copy-guide.md`, the dials comment and the scripts'
+messages tell you what you need.
+
 ### 1. Interview → brief
 Follow `references/interview.md`: one message, 7 short questions, skips allowed.
 Then write `build/brief.md`: the decisions from `references/foundations.md`
@@ -71,9 +78,11 @@ python3 <skill>/scripts/build.py setup <dir> --name "<Name>" --prefix <p> --name
 It scaffolds `src/` (all 38 components), makes the palette, downloads the fonts and
 Lucide icons, and writes `project/tokens.json` (colors, foundations, type with the
 "Font files" group first), `build/contrast-pairs.json`, `build/docs/` (the component
-README and preview templates) and `build/copy.json`. Don't redo any of that by hand.
-- If it prints a WARNING (a brand hue near a status hue), re-run setup with the status
-  color shifted (`--info`, `--warning`…), or keep it and say why in the README.
+README and preview templates), `build/copy.json` and `build/copy-guide.md`. Don't redo any of that by hand.
+- Status colors that sit too close to a brand hue are moved automatically within their
+  own color family and reported as SHIFTED; mention those in the README's Color section.
+- A WARNING means there was no clean automatic fix (e.g. a red brand vs `danger`): decide
+  it (re-run setup with the status flag) or keep it and say why in the README.
 - Then edit `project/tokens.json` in place, with small edits, not a rewrite: the brand roles'
   usage notes (real uses in this product), and any foundation value the brief changes.
   The `{{…}}` notes and type samples in it are filled from `copy.json` in step 5.
@@ -88,11 +97,14 @@ the dials can't express, and keep every state and selector the linter checks.
 Change JS only to add brand variants or fix behavior. Add the icon style notes
 (stroke, sizes, domain icons) to the top of `project/assets/Icons/README.md`.
 
-### 5. Component docs: rewrite the copy, not the files
+### 5. Docs: rewrite the copy, not the files
 `build/copy.json` holds every piece of example wording from the templates, keyed by
-component (and `tokens` for the type samples and notes). The values start as a sample
-trip-planner brand's wording. **Rewrite every value for this brand's domain and voice**
-in one pass (one Write of the whole file); keep the keys. Rules:
+component, by doc (`accessibility.md`, `layout.md`) and `tokens` (type samples and notes).
+The values start as a sample trip-planner brand's wording. Read `build/copy-guide.md`
+(each key on the line where it appears), then **rewrite every value for this brand's
+domain and voice** in one pass (one Write of the whole of `copy.json`); keep the keys. Rules:
+- `WRITE: …` keys are instructions: replace them with real text for this brand.
+- `icon:…` keys take a Lucide name that's in `assets/Icons` (add more with `setup --icons`).
 - Keep values that belong together consistent: a Combobox query must still match an
   option label, a status compared in code uses one spelling, names repeat across a demo.
 - Generic UI words are already outside `copy.json`; leave the structure alone.
@@ -109,9 +121,10 @@ app says "budget"), pass `--allow budget`.
   **Agent rules** section is mandatory: base rules, brand don'ts, intentional exceptions.
   Later agents read only this file first, so anything they must obey goes here.
 - `project/content.md`: voice and content rules (`references/content.md`). No emoji, not even as a "don't" example.
-- `project/accessibility.md`: contrast floors and how the tokens meet them, focus,
-  keyboard support per component family, motion, target sizes, color-not-alone.
-- `project/layout.md`: grid and breakpoints, page structure, layers (z-index + elevation).
+- `project/accessibility.md` and `project/layout.md` come from templates (step 5). Their
+  focus, keyboard, motion and layer facts match the starter components, and the contrast
+  table is measured from the tokens. If you changed a component's behavior, edit
+  `build/docs/project/accessibility.md` to match.
 
 ### 7. Cover
 Write `project/components/Cover/preview.html` last, following the type's `cover.md`
@@ -122,10 +135,13 @@ Keep the Cover folder bare.
 
 ### 8. Check (stop-and-fix loop)
 ```bash
-python3 <skill>/scripts/build.py check <dir>            # or --only Button,Select while iterating
+python3 <skill>/scripts/build.py check <dir>          # while iterating
+python3 <skill>/scripts/build.py check <dir> --full   # once, before publishing
 ```
 This fills the docs, assembles, and runs contrast, lint and render, printing only failures
-and the screenshot paths. ALL PASS is required.  Then **Read every screenshot** (light and dark) and look for what
+and the screenshot paths. While iterating it renders only the previews whose inputs
+changed (or failed last time), so the screenshots it prints are exactly the ones to look at.
+The `--full` run must print ALL PASS before you publish.  Then **Read every screenshot** (light and dark) and look for what
 scripts can't see:
 - clipped or overflowing content, tooltips or popovers cut off at the frame edge;
 - controls that look wrong (oversized radios, faint checkmarks on unchecked boxes);

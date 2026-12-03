@@ -159,13 +159,13 @@ Group names are the `group` in each preview marker.
 
 ## Building order
 
-1. `scaffold.py <dir> --prefix <p>`: runtime, base CSS (box-sizing, sr-only utility,
-   reduced-motion reset; keep `box-sizing: border-box` or bordered controls like radio
-   dots grow past their size), and every component group.
-2. Draw the icons; run `assemble.py` once to confirm the bundle loads.
-3. Restyle per group: Actions → Forms → Navigation → Feedback → Overlays → Data display.
-   After each group: write its READMEs and previews, `assemble.py`, then
-   `render_check.py --only <those components>`. Read the screenshots and fix before the next group.
+1. `build.py setup`: the runtime, base CSS (box-sizing, sr-only utility, reduced-motion
+   reset; keep `box-sizing: border-box` or bordered controls like radio dots grow past
+   their size), every component group, tokens, fonts, icons and the doc templates.
+2. Set the brand dials in `src/styles/00-base.css`; restyle beyond them only where needed.
+3. Rewrite `build/copy.json` in one pass.
+4. `build.py check`, read the screenshots it prints, fix, repeat. It re-renders only what
+   changed, so each loop is quick. Finish with `build.py check --full`.
 
 ## Things the test run caught (check these every time)
 

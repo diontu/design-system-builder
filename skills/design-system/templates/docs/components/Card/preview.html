@@ -9,7 +9,7 @@ var F = window.{{=NS}}, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--top', style: { display: 'grid', gridTemplateColumns: '{{repeat(2, minmax(0, 1fr))}}' } },
   h(F.Card, { href: '#', eyebrow: '{{Oct 14–18 · 6 people}}', title: '{{Lisbon in October}}', footer: h(React.Fragment, null, h(F.AvatarGroup, { people: [{ name: '{{Maya Chen}}' }, { name: '{{Jonas Weber}}' }, { name: '{{Priya Nair}}' }, { name: '{{Sam Okafor}}' }, { name: '{{Lea Novak}}' }, { name: '{{Tom Reyes}}' }], max: 3 }), h(F.Badge, { tone: 'primary' }, '{{Planning}}')) },
     '{{12 places saved, 3 waiting for votes.}}'),
-  h(F.Card, { variant: 'elevated', eyebrow: '{{Day 2}}', title: '{{Sintra day trip}}', footer: h(F.Button, { size: 'sm', variant: 'ghost', iconStart: 'map-pin' }, '{{Show on map}}') },
+  h(F.Card, { variant: 'elevated', eyebrow: '{{Day 2}}', title: '{{Sintra day trip}}', footer: h(F.Button, { size: 'sm', variant: 'ghost', iconStart: '{{icon:map-pin}}' }, '{{Show on map}}') },
     '{{Train from Rossio at 9:10. Pena Palace, then lunch in town.}}')
 ));
 </script>

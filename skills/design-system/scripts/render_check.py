@@ -2,7 +2,12 @@
 """Render every components/*/preview.html locally in light and dark, headless.
 
 Usage:
-  python3 render_check.py <system-dir> [--only Button,Card] [--per-page 8]
+  python3 render_check.py <system-dir> [--only Button,Card] [--per-page 8] [--changed]
+
+  --changed  render only previews whose inputs changed since they last rendered
+             cleanly (their preview, their group's src JS/CSS, groups they use,
+             tokens, runtime, base CSS) or that failed last time. State lives in
+             build/render-state.json. Use a full run (no --changed) before publishing.
 
 Compiles tokens.css from project/tokens.json (as the page does), loads
 React 18.3.1 from jsDelivr, bundle.css and bundle.js, then renders each preview
@@ -17,8 +22,11 @@ import json
 import os
 import re
 import shutil
+import hashlib
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 REACT = "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
 REACT_DOM = "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"
@@ -88,6 +96,55 @@ def compile_tokens_css(tokens, fonts_url_prefix):
     return "\n".join(lines) + "\n"
 
 
+def _hash(*parts):
+    h = hashlib.sha256()
+    for p in parts:
+        h.update(p.encode("utf-8", "replace") if isinstance(p, str) else p)
+        h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
+def _read(p):
+    return open(p, "rb").read() if os.path.exists(p) else b""
+
+
+def fingerprints(root, proj, previews):
+    """comp -> hash of everything its rendered preview depends on."""
+    src = os.path.join(root, "src")
+    shared = _hash(_read(os.path.join(proj, "tokens.json")), _read(os.path.join(src, "runtime.js")),
+                   _read(os.path.join(src, "styles", "00-base.css")), _read(os.path.abspath(__file__)))
+    comp_files = sorted(glob.glob(os.path.join(src, "components", "*.js")))
+    if not comp_files:  # no source (a revision from the bundle): any bundle change re-renders everything
+        shared = _hash(shared, _read(os.path.join(proj, "components", "bundle.js")),
+                       _read(os.path.join(proj, "components", "bundle.css")))
+    group_of, group_hash, group_uses = {}, {}, {}
+    for js in comp_files:
+        g = os.path.splitext(os.path.basename(js))[0]
+        text = open(js, encoding="utf-8").read()
+        for line in re.findall(r"^\s*//\s*@export(?:-sub)?\s+(.+)$", text, re.M):
+            for n in line.split(","):
+                group_of[n.strip()] = g
+        group_hash[g] = _hash(text, _read(os.path.join(src, "styles", g + ".css")))
+        group_uses[g] = set(re.findall(r"NS\.([A-Z][A-Za-z0-9]*)", text))
+
+    def groups_for(names, seen):
+        for n in names:
+            g = group_of.get(n)
+            if g and g not in seen:
+                seen.add(g)
+                groups_for(group_uses.get(g, ()), seen)
+        return seen
+
+    out = {}
+    for p in previews:
+        comp = os.path.basename(os.path.dirname(p))
+        text = open(p, encoding="utf-8").read()
+        used = {comp} | set(re.findall(r"\b[A-Za-z_$][\w$]*\.([A-Z][A-Za-z0-9]*)\b", text))
+        gs = sorted(groups_for(used, set()))
+        out[comp] = _hash(shared, text, *[g + group_hash[g] for g in gs])
+    return out
+
+
 PROBE = """<script>
 window.__errs = [];
 window.addEventListener('error', function (e) { window.__errs.push(String(e.message || e)); });
@@ -107,10 +164,12 @@ def main():
     ap.add_argument("root")
     ap.add_argument("--only")
     ap.add_argument("--per-page", type=int, default=8)
+    ap.add_argument("--changed", action="store_true")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     proj = os.path.join(root, "project")
     out = os.path.join(root, "build", "render")
+    state_path = os.path.join(root, "build", "render-state.json")
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
@@ -134,6 +193,20 @@ def main():
     previews = cover + [p for p in previews if p not in cover]
     if not previews:
         sys.exit("render_check: no components/*/preview.html found")
+    fps = fingerprints(root, proj, previews)
+    state = {}
+    if os.path.exists(state_path):
+        try:
+            state = json.load(open(state_path))
+        except ValueError:
+            state = {}
+    if a.changed:
+        total_n = len(previews)
+        previews = [p for p in previews if state.get(os.path.basename(os.path.dirname(p))) != fps[os.path.basename(os.path.dirname(p))]]
+        if not previews:
+            print(f"render: nothing changed since the last clean render ({total_n} previews)")
+            return
+        print(f"render: {len(previews)} of {total_n} previews changed since the last clean render")
 
     head_common = (
         f'<link rel="stylesheet" href="file://{out}/tokens.css">'
@@ -169,6 +242,7 @@ def main():
 
     results = {}
     shots = []
+    jobs = []  # (gallery path, screenshot path, window height)
     for t in themes:
         tcards = [c for c in cards if c[1] == t]
         for n in range(0, len(tcards), a.per_page):
@@ -196,20 +270,36 @@ def main():
             gpath = os.path.join(out, f"gallery-{t}-{n // a.per_page + 1}.html")
             with open(gpath, "w") as f:
                 f.write(gallery)
+            jobs.append((gpath, os.path.join(out, f"{t}-{n // a.per_page + 1}.png"), min(total + 120, 16000)))
+
+    def chrome_run(args):
+        # every headless Chrome gets its own throwaway profile, so they can run side by side
+        with tempfile.TemporaryDirectory(prefix="ds-render-") as prof:
             base = [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-                    "--run-all-compositor-stages-before-draw", "--virtual-time-budget=10000"]
-            dom = subprocess.run(base + ["--dump-dom", "file://" + gpath], capture_output=True, text=True, timeout=120).stdout
-            m = re.search(r"<pre id=\"report\"[^>]*>(.*?)</pre>", dom, re.S)
+                    "--run-all-compositor-stages-before-draw", "--virtual-time-budget=10000",
+                    f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check"]
+            return subprocess.run(base + args, capture_output=True, text=True, timeout=180).stdout
+
+    tasks = []
+    for gpath, shot, win_h in jobs:
+        tasks.append(("dom", gpath, ["--dump-dom", "file://" + gpath]))
+        tasks.append(("shot", shot, [f"--screenshot={shot}", f"--window-size=1000,{win_h}", "file://" + gpath]))
+    with ThreadPoolExecutor(max_workers=max(2, min(8, os.cpu_count() or 4))) as pool:
+        outputs = list(pool.map(lambda task: (task[0], task[1], chrome_run(task[2])), tasks))
+    for kind, path, stdout in outputs:
+        if kind == "dom":
+            m = re.search(r"<pre id=\"report\"[^>]*>(.*?)</pre>", stdout, re.S)
             for r in json.loads(html.unescape(m.group(1))) if m else []:
                 results[r["id"]] = r
-            shot = os.path.join(out, f"{t}-{n // a.per_page + 1}.png")
-            subprocess.run(base + [f"--screenshot={shot}", f"--window-size=1000,{min(total + 120, 16000)}", "file://" + gpath],
-                           capture_output=True, text=True, timeout=120)
-            shots.append(shot)
+        else:
+            shots.append(path)
 
     bad = 0
+    failed = set()
     for cid, (comp, t, _, height, _) in enumerate(cards):
         r = results.get(cid)
+        if r is None or r["errors"] or r["blank"]:
+            failed.add(comp)
         if r is None:
             print(f"  FAIL {comp} [{t}]: never finished loading (script hung or crashed)")
             bad += 1
@@ -218,6 +308,13 @@ def main():
             bad += 1
         elif r["height"] > height + 40:
             print(f"  NOTE {comp} [{t}]: content is {r['height']}px tall, marker says height={height}; raise the marker")
+    for comp in {c[0] for c in cards}:
+        if comp in failed:
+            state.pop(comp, None)
+        else:
+            state[comp] = fps[comp]
+    with open(state_path, "w") as f:
+        json.dump(state, f, indent=1, sort_keys=True)
     print(f"render: {len(cards) - bad}/{len(cards)} previews rendered cleanly")
     print("screenshots (Read each one and look):")
     for s in shots:
