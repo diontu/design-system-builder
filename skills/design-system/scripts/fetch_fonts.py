@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -24,7 +25,20 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 BLOCK_RE = re.compile(r"/\*\s*([a-z-]+)\s*\*/\s*@font-face\s*{([^}]*)}", re.S)
 
 
-def get(url):
+def get(url, tries=3):
+    """Fetch url; a timeout, a 429 or a 5xx is retried after a short pause (2s, then 5s)."""
+    for n in range(tries):
+        try:
+            return _get(url)
+        except Exception as e:  # noqa: BLE001
+            code = getattr(e, "code", None)
+            transient = code is None or code == 429 or code >= 500
+            if n == tries - 1 or not transient:
+                raise
+            time.sleep((2, 5)[min(n, 1)])
+
+
+def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -60,6 +74,11 @@ def main():
     url = "https://fonts.googleapis.com/css2?family=" + urllib.parse.quote(a.family) + f":{axis}@{spec}&display=swap"
     try:
         css = get(url).decode()
+        for pause in (2, 5):  # Google Fonts now and then answers without the subset blocks; ask again
+            if any(sub == "latin" for sub, _ in BLOCK_RE.findall(css)):
+                break
+            time.sleep(pause)
+            css = get(url).decode()
     except Exception as e:  # noqa: BLE001
         if ".." in w:
             print(f"variable range failed ({e}); retrying as discrete weights", file=sys.stderr)
@@ -98,7 +117,8 @@ def main():
         entries.append(entry)
         print(f"saved project/fonts/{fname} ({len(data)//1024} KB)", file=sys.stderr)
     if not entries:
-        sys.exit(f"fetch_fonts: no latin woff2 found for {a.family!r}; check the family name on fonts.google.com")
+        sys.exit(f"fetch_fonts: no latin woff2 found for {a.family!r} after 3 tries; check the family name on "
+                 f"fonts.google.com, or try again if the network is unsteady. Google sent: {css[:200]!r}")
     print(json.dumps(entries, indent=2))
 
 
