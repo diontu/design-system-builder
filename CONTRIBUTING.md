@@ -63,7 +63,7 @@ check catches, so the check can't quietly stop working.
 ## Rules for code
 
 - **Python 3.9+, standard library only.** 3.9 is what Apple's command-line tools install.
-  CI runs on 3.9 and on the latest version.
+  CI runs on 3.9 and on the newest released version.
 - **Windows works too.** Open files with `encoding="utf-8"`, build paths with `os.path`, and keep
   the UTF-8 guard at the bottom of each script.
 - **Keep the browser lists in sync.** `preflight.sh`, `preflight.ps1` and `render_check.py`

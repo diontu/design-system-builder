@@ -15,13 +15,13 @@ concurrency:
 
 jobs:
   repo:
-    name: Repo checks (Python 3.13)
+    name: Repo checks (newest Python)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.x"  # the newest released Python
       - run: python tests/check_repo.py
 
   repo-py39:
@@ -41,12 +41,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: "3.12", browser: chromium }
-          - { os: ubuntu-latest, python: "3.12", browser: firefox }
+          - { os: ubuntu-latest, python: "3.x", browser: chromium }
+          - { os: ubuntu-latest, python: "3.x", browser: firefox }
           # "system" = the runner's /usr/bin/python3: Apple's Python 3.9, what most Macs have
           - { os: macos-latest, python: system, browser: chromium }
-          - { os: macos-latest, python: "3.12", browser: chromium }
-          - { os: windows-latest, python: "3.12", browser: chromium }
+          - { os: macos-latest, python: "3.x", browser: chromium }
+          - { os: windows-latest, python: "3.x", browser: chromium }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
