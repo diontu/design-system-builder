@@ -28,3 +28,7 @@ unselected · selected · hover · focus-visible · disabled · error
 ## Content
 - The legend is a question or a noun: "Where should we stay?"
 - Put the deciding detail in the description: price, capacity.
+
+## Implementation
+- This system's own component (with `Radio`), React only, no other library.
+- In a repo: build it once as `components/ui/radio-group.tsx` from this README, `RadioGroupProps` in `index.d.ts`, `function RadioGroup` in `bundle.js` and the `.fw-radio-group` styles, then import it everywhere. Don't swap in another library's RadioGroup or build a one-off version in a page.

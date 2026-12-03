@@ -24,3 +24,7 @@ default · with action
 
 ## Content
 - "{{No places yet}}" + what to do: "{{Add cafés, trails and sights…}}", never just "No data".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/empty-state.tsx` from this README, `EmptyStateProps` in `index.d.ts`, `function EmptyState` in `bundle.js` and the `.fw-empty-state` styles, then import it everywhere. Don't swap in another library's EmptyState or build a one-off version in a page.

@@ -122,7 +122,7 @@ Group names are the `group` in each preview marker.
 | **Tabs** | line / contained; `items`, `value` | line tabs are square; the selected one swaps the 1px track for a 1px `primary` line (no rounded corners, no thicker bar); hover, focus; tablist pattern with arrow keys |
 | **Breadcrumbs** | `items`, collapses middle on overflow | current page = aria-current, not a link |
 | **Pagination** | `page`, `pageCount`, prev/next, ellipsis | current (aria-current); leave out Previous on the first page and Next on the last (don't show them disabled) |
-| **NavBar** | top app bar: logo/name slot, nav links, actions slot | active link (aria-current), responsive collapse to a menu button |
+| **NavBar** | top app bar on shadcn/ui Navigation Menu (Radix): logo/name slot, nav links, panels of destinations (`items`), actions slot | active link (aria-current), responsive collapse to a menu button |
 | **SideNav** | sections, items with icons, badge counts, collapsible | active (aria-current), hover, focus |
 | **Stepper** | horizontal steps: complete / current / upcoming | current = aria-current="step"; complete shows check icon + text |
 | **Menu** | trigger + list of actions, separators, danger item, shortcuts | menu pattern: ↑↓, Enter, Escape, focus returns to trigger |
@@ -141,15 +141,15 @@ Group names are the `group` in each preview marker.
 | Component | Variants / props | States & notes |
 |---|---|---|
 | **Dialog** | size sm/md/lg; title, body, footer actions; `onClose`; destructive confirm variant | role="dialog" aria-modal, labelled by title, useFocusTrap, Escape + scrim click close, overlay token |
-| **Drawer** | side right/left, title, body, footer | same as Dialog |
-| **Tooltip** | `content`, placement top/bottom/left/right | shows on hover AND focus, Escape hides; supplementary text only (AP-A11Y-05) |
+| **Drawer** | shadcn/ui Drawer (vaul): side right/left/bottom, title, description, body, footer | same as Dialog |
+| **Tooltip** | shadcn/ui Tooltip (Radix): `content`, placement top/bottom/left/right (flips at edges), delay | shows on hover AND focus, Escape hides; supplementary text only (AP-A11Y-05) |
 | **Popover** | trigger + rich content, placement | click to open, Escape/outside click close, focus moves in |
 
 ### Data display
 | Component | Variants / props | States & notes |
 |---|---|---|
 | **Card** | variants outlined/elevated; header, media slot, body, footer; `interactive` (whole card clickable) | interactive: hover, focus-visible; no left-border accents (AP-VIS-04) |
-| **Table** | columns, rows, sortable headers (aria-sort), row selection with checkboxes, empty row, compact density | hover row, selected row, sorted column |
+| **Table** | TanStack Table v8 (shadcn Data Table pattern): columns (`sortValue`), rows, sortable headers (aria-sort), row selection with checkboxes, empty row, compact density | hover row, selected row, sorted column |
 | **Badge** | tone neutral/primary/success/warning/danger/info; dot variant | static; with status tones pair with text |
 | **Tag** | removable (x button labelled "Remove <name>"), selectable | hover, focus, selected |
 | **Avatar** | image, initials fallback, size xs–lg, status dot with sr text; AvatarGroup overflow "+3" | broken image → initials |

@@ -27,3 +27,7 @@ unchecked · checked · indeterminate · hover · focus-visible · disabled · e
 
 ## Content
 - Labels state the option positively: "Notify me", not "Don't not notify me".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/checkbox.tsx` from this README, `CheckboxProps` in `index.d.ts`, `function Checkbox` in `bundle.js` and the `.fw-checkbox` styles, then import it everywhere. Don't swap in another library's Checkbox or build a one-off version in a page.

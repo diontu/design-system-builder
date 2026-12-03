@@ -26,3 +26,7 @@ default · hover (`surface-sunken`) · pressed (`border`) · focus-visible (`foc
 
 ## Content
 - Labels name the action and its object: "{{Remove Sintra from Day 2}}".
+
+## Implementation
+- This system's own component; its label tooltip is the shadcn/ui Tooltip (`@radix-ui/react-tooltip`).
+- In a repo: build it once as `components/ui/icon-button.tsx`, wrapping the shadcn Tooltip, and import it everywhere. Don't use a bare `<button>` with an icon.

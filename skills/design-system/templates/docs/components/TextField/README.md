@@ -32,3 +32,7 @@ default · hover · focus (focus-ring on the box) · filled · read-only · disa
 ## Content
 - Labels are short nouns: "{{Trip name}}", not "{{Enter your trip name here}}".
 - Errors: what happened + how to fix: "{{That email is missing its domain, like maya@example.com.}}"
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/text-field.tsx` from this README, `TextFieldProps` in `index.d.ts`, `function TextField` in `bundle.js` and the `.fw-text-field` styles, then import it everywhere. Don't swap in another library's TextField or build a one-off version in a page.

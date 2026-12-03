@@ -234,6 +234,24 @@ def main():
             R.add("FORMAT", "*", "components/bundle.js", f"contains literal {bad}")
     if EMOJI_RE.search(bundle):
         R.add("AP-VIS-03", "*", "components/bundle.js", "emoji in component code")
+    # libraries: every lib("Global") the bundle uses is declared and shipped in components/lib/
+    used_libs = set(re.findall(r'\blib\("([A-Za-z_$][\w$]*)"\)', bundle))
+    lib_decl = {}
+    for lp in (os.path.join(root, "build", "libraries.json"), os.path.join(proj, "design-system.json")):
+        if os.path.exists(lp):
+            data = json.load(open(lp, encoding="utf-8"))
+            for lib in data if isinstance(data, list) else data.get("libraries", []):
+                if isinstance(lib, dict) and lib.get("global") and lib.get("file"):
+                    lib_decl[lib["global"]] = lib["file"]
+            break
+    for g in sorted(used_libs - set(lib_decl)):
+        R.add("FORMAT", "*", "components/bundle.js", f"uses library window.{g} but build/libraries.json doesn't declare it")
+    for g, f in sorted(lib_decl.items()):
+        text = read(os.path.join(proj, f))
+        if text is None:
+            R.add("FORMAT", "*", f, f"library window.{g} is declared but its file is missing (re-run build.py setup)")
+        elif re.search(r"</script|<!--", text, re.I):
+            R.add("FORMAT", "*", f, "contains a literal </script or <!--")
 
     comp_dirs = {os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(proj, "components", "*", "*"))}
     comp_dirs.discard("lib")
@@ -323,4 +341,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32" and not sys.flags.utf8_mode:  # Windows: read and write every file as UTF-8
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8"] + sys.argv, env=dict(os.environ, PYTHONUTF8="1")))
     main()

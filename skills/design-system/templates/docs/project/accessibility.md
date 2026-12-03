@@ -16,7 +16,7 @@ Every pair is checked in light and dark on every surface it lands on (`bg`, `sur
 
 - Every interactive element shows `focus-ring` on `:focus-visible`: a 2px gap in the page color, then a 2px ring in `focus`. It follows the element's radius.
 - Fields wrapped in a box (TextField, Select, Combobox) show the ring on the box when the inner input is focused.
-- Dialogs and drawers move focus to their first focusable element, trap Tab inside, close on Escape and return focus to the button that opened them.
+- Dialogs and drawers move focus to their first focusable element, trap Tab inside, close on Escape and return focus to the button that opened them. The Drawer gets this from vaul and Radix Dialog; keep that behavior when you restyle it.
 
 ## Keyboard support by family
 
@@ -32,8 +32,9 @@ Every pair is checked in light and dark on every surface it lands on (`bg`, `sur
 | Menu | Enter/Space/↓ open; ↑/↓ move; Enter runs; Escape closes and returns focus to the trigger |
 | Accordion | Enter/Space toggle; ↓/↑/Home/End move between titles |
 | Dialog, Drawer, Popover | Focus moves in; Escape closes; focus returns to the trigger |
-| Tooltip | Shows on hover and on focus; Escape hides |
-| Table | Sortable headers are buttons with `aria-sort`; row checkboxes are native inputs |
+| Tooltip | Radix Tooltip: shows on hover (300ms) and at once on focus; Escape hides; flips side near an edge |
+| NavBar | Radix Navigation Menu: arrow keys move between sections; Enter or Space opens a panel; Escape closes it and returns focus to its trigger |
+| Table | TanStack Table state; sortable headers are buttons with `aria-sort`; row checkboxes are native inputs |
 
 ## Motion
 

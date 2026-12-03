@@ -25,3 +25,7 @@ static; takes the current text color
 
 ## Content
 - Icon names are lowercase, hyphenated nouns: `triangle-alert`, `map-pin`. They're Lucide's names: look icons up at lucide.dev/icons.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/icon.tsx` from this README, `IconProps` in `index.d.ts`, `function Icon` in `bundle.js` and the `.fw-icon` styles, then import it everywhere. Don't swap in another library's Icon or build a one-off version in a page.

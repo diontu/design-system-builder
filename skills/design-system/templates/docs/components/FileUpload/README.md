@@ -25,3 +25,7 @@ empty · drag-over (`primary-soft`) · uploading (progress bar) · done (check i
 
 ## Content
 - File errors say what to do: "Videos aren’t supported yet. Upload a photo instead."
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/file-upload.tsx` from this README, `FileUploadProps` in `index.d.ts`, `function FileUpload` in `bundle.js` and the `.fw-file-upload` styles, then import it everywhere. Don't swap in another library's FileUpload or build a one-off version in a page.

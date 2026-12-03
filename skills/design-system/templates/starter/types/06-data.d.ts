@@ -8,18 +8,29 @@ export interface CardProps {
   titleAs?: 'h2' | 'h3' | 'h4';
 }
 export declare function Card(props: CardProps): React.ReactElement;
-export interface TableColumn<Row = any> { key: string; header: React.ReactNode; align?: 'start' | 'end'; sortable?: boolean; width?: string; render?: (row: Row) => React.ReactNode }
+export interface TableColumn<Row = any> {
+  key: string; header: React.ReactNode; align?: 'start' | 'end'; sortable?: boolean; width?: string;
+  render?: (row: Row) => React.ReactNode;
+  /** Value to sort by when the shown text doesn't sort right ("2 h" vs "15 min"): return minutes, a timestamp… */
+  sortValue?: (row: Row) => number | string;
+}
 export interface TableProps<Row = any> {
   columns: TableColumn<Row>[]; rows: Row[];
   /** Field holding a unique id. Default "id". */
   rowKey?: string;
   caption?: React.ReactNode;
+  /** Sorting runs in TanStack Table. Controlled with sortKey/sortDir/onSort, or start from defaultSortKey/defaultSortDir. */
   sortKey?: string; sortDir?: 'asc' | 'desc'; onSort?: (key: string, dir: 'asc' | 'desc') => void;
+  defaultSortKey?: string; defaultSortDir?: 'asc' | 'desc';
+  /** true: rows arrive sorted (server-side); the table only shows the sort state. */
+  manualSorting?: boolean;
+  /** Selection runs in TanStack Table; controlled with selected/onSelectChange, or left to the table. */
   selectable?: boolean; selected?: Array<string | number>; onSelectChange?: (ids: Array<string | number>) => void;
   /** What shows when rows is empty: say what goes here. */
   empty?: React.ReactNode;
   density?: 'comfortable' | 'compact';
 }
+/** Built on the shadcn/ui Data Table pattern: TanStack Table v8 state with this system's table markup. */
 export declare function Table(props: TableProps): React.ReactElement;
 export interface BadgeProps { tone?: 'neutral' | 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info'; dot?: boolean; icon?: string; children: React.ReactNode }
 export declare function Badge(props: BadgeProps): React.ReactElement;

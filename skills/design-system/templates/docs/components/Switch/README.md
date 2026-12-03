@@ -24,3 +24,7 @@ off · on · hover · focus-visible · disabled
 
 ## Content
 - Label the setting, not the action: "{{Notify me when someone votes}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/switch.tsx` from this README, `SwitchProps` in `index.d.ts`, `function Switch` in `bundle.js` and the `.fw-switch` styles, then import it everywhere. Don't swap in another library's Switch or build a one-off version in a page.

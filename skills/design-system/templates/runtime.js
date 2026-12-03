@@ -42,6 +42,15 @@ function useClickOutside(ref, handler, active) {
   }, [active, handler]);
 }
 
+// Libraries the system is built on (components/lib/*.js, loaded before this bundle).
+// lib("RadixTooltip") returns the global or throws naming the missing file.
+var LIB_FILES = { RadixNavigationMenu: "radix-navigation-menu.js", RadixTooltip: "radix-tooltip.js", Vaul: "vaul.js", TanStackTable: "tanstack-react-table.js" };
+function lib(name) {
+  var g = window[name];
+  if (!g) throw new Error("Load components/lib/" + LIB_FILES[name] + " before components/bundle.js (it defines window." + name + ")");
+  return g;
+}
+
 var FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 // Moves focus into ref on open, keeps Tab inside it, restores focus on close.

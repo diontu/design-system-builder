@@ -26,3 +26,7 @@ default · hover (thicker underline) · active · focus-visible · disabled (`ar
 
 ## Content
 - Describe the destination: "{{Park opening hours}}", "{{Set custom shares}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/link.tsx` from this README, `LinkProps` in `index.d.ts`, `function Link` in `bundle.js` and the `.fw-link` styles, then import it everywhere. Don't swap in another library's Link or build a one-off version in a page.

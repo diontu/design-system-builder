@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -44,7 +45,19 @@ Icons are from [Lucide](https://lucide.dev) (lucide-static v{version}), used und
 """
 
 
-def get(url):
+def get(url, tries=3):
+    """Fetch url; a timeout, a 429 or a 5xx is retried after a short pause (2s, then 5s). A 404 is not."""
+    for n in range(tries):
+        try:
+            return _get(url)
+        except Exception as e:  # noqa: BLE001
+            code = getattr(e, "code", None)
+            if n == tries - 1 or not (code is None or code == 429 or code >= 500):
+                raise
+            time.sleep((2, 5)[min(n, 1)])
+
+
+def _get(url):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "design-system-skill"}), timeout=30) as r:
             return r.read()
@@ -99,4 +112,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32" and not sys.flags.utf8_mode:  # Windows: read and write every file as UTF-8
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8"] + sys.argv, env=dict(os.environ, PYTHONUTF8="1")))
     main()

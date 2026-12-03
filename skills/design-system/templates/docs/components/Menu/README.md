@@ -26,3 +26,7 @@ closed · open · item hover · item focus-visible · item disabled · danger it
 ## Content
 - Verb + object: "{{Rename trip}}", "{{Delete trip}}".
 - Destructive items open a confirmation `Dialog`.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/menu.tsx` from this README, `MenuProps` in `index.d.ts`, `function Menu` in `bundle.js` and the `.fw-menu` styles, then import it everywhere. Don't swap in another library's Menu or build a one-off version in a page.

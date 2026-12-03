@@ -29,3 +29,7 @@ default · hover (stronger border, underlined title) · focus-within (focus ring
 
 ## Content
 - Titles are the thing's name; eyebrows carry the dates and counts.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/card.tsx` from this README, `CardProps` in `index.d.ts`, `function Card` in `bundle.js` and the `.fw-card` styles, then import it everywhere. Don't swap in another library's Card or build a one-off version in a page.

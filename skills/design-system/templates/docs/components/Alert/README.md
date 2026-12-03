@@ -28,3 +28,7 @@ info · success · warning · danger · with action · dismissible
 ## Content
 - Title says what happened; body says what to do next.
 - No "Oops", no exclamation marks; never manufacture urgency (AP-BRAND-02).
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/alert.tsx` from this README, `AlertProps` in `index.d.ts`, `function Alert` in `bundle.js` and the `.fw-alert` styles, then import it everywhere. Don't swap in another library's Alert or build a one-off version in a page.

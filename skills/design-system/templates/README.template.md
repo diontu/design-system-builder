@@ -18,12 +18,17 @@ Read these before building anything with <Name>. They override habits and defaul
 - Show keyboard focus with `focus-ring`; never remove it.
 - Use the `Icon` set; no emoji in UI.
 - Write sentence case, verb + object buttons, and errors that say how to fix (see Content).
+- Build with what <Name> is built with: NavBar, Tooltip and Drawer are shadcn/ui (Navigation Menu, Tooltip, Drawer); Table is TanStack Table v8 in the shadcn Data Table pattern. In a codebase, install those exact libraries.
+- Every other component is <Name>'s own: build it once in the repo's shared UI folder (shadcn's `ui` alias, usually `src/components/ui/`), then import it everywhere. Look in that folder first.
+- Read Implementation before adding shadcn to a repo: it maps shadcn's color classes to <Name>'s tokens.
 
 **Never**
 - Decorative gradients, glassmorphism, neon glows, colored left-border cards.
 - Placeholder text as a label; "Submit", "OK", "Click here".
 - Spacing, radius or font sizes off the scales.
 - Nested modals; toasts for errors that need action.
+- A second library for a job <Name> already covers (MUI, Chakra, Headless UI, AG Grid, another tooltip or drawer package), or a one-off copy of a component inside a page.
+- shadcn's `secondary` and `accent` classes as they come: they mean quiet grays in shadcn and brand colors here.
 - <Any other base rule most at risk for this brand.>
 
 **Brand don'ts**
@@ -73,7 +78,9 @@ accent, neutral and status, naming tokens. Then the rules:>
 
 ## Components
 
-<One line on how to load and use them (namespace `window.<Namespace>`, React 18).
+<One line on how to load and use them: React 18, then the libraries in `components/lib/`
+(Radix Navigation Menu, Radix Tooltip, vaul, TanStack Table), then the bundle, on
+`window.<Namespace>`; to build them in a codebase, follow Implementation.
 Then a short map: Actions (Button, IconButton, Link), Forms (…), Navigation (…),
 Feedback (…), Overlays (…), Data display (…). Each component's README has props,
-states, accessibility and content rules.>
+states, accessibility, content rules and how it's implemented.>

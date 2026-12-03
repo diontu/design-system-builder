@@ -27,3 +27,7 @@ image · initials fallback · online · away · group overflow
 
 ## Content
 - Use the name people chose; don't truncate to first names in groups.
+
+## Implementation
+- This system's own component (with `AvatarGroup`), React only, no other library.
+- In a repo: build it once as `components/ui/avatar.tsx` from this README, `AvatarProps` in `index.d.ts`, `function Avatar` in `bundle.js` and the `.fw-avatar` styles, then import it everywhere. Don't swap in another library's Avatar or build a one-off version in a page.

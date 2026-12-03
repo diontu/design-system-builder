@@ -28,3 +28,7 @@ closed · open · option active (keyboard) · option selected (check icon) · no
 
 ## Content
 - Placeholder hints at what to type: "{{Search cities}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/combobox.tsx` from this README, `ComboboxProps` in `index.d.ts`, `function Combobox` in `bundle.js` and the `.fw-combobox` styles, then import it everywhere. Don't swap in another library's Combobox or build a one-off version in a page.

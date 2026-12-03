@@ -20,21 +20,36 @@ function Layer(props, kind) {
       props.footer ? h("div", { className: "fw-layer__foot" }, props.footer) : null));
 }
 function Dialog(props) { return Layer(props, "dialog"); }
-function Drawer(props) { return Layer(props, "drawer"); }
 
+// Drawer: shadcn/ui Drawer, built on vaul (Radix Dialog underneath: focus trap, Escape, scroll lock).
+function Drawer(props) {
+  var V = lib("Vaul").Drawer;
+  var side = props.side || "right";
+  var onClose = props.onClose || function () {};
+  var dismissible = props.dismissible !== false;
+  return h(V.Root, { open: !!props.open, onOpenChange: function (o) { if (!o) onClose(); }, direction: side, dismissible: dismissible },
+    h(V.Portal, null,
+      h(V.Overlay, { className: "fw-drawer__overlay" }),
+      h(V.Content, Object.assign({ className: cx("fw-drawer", "fw-drawer--" + side, props.className) }, props.description ? {} : { "aria-describedby": undefined }),
+        side === "bottom" ? h("div", { className: "fw-drawer__handle", "aria-hidden": true }) : null,
+        h("div", { className: "fw-layer__head" },
+          h(V.Title, { className: "fw-layer__title" }, props.title),
+          dismissible ? h(V.Close, { asChild: true }, h(NS.IconButton, { icon: "x", label: "Close", size: "sm", tooltip: false })) : null),
+        props.description ? h(V.Description, { className: "fw-layer__desc" }, props.description) : null,
+        props.children ? h("div", { className: "fw-layer__body" }, props.children) : null,
+        props.footer ? h("div", { className: "fw-layer__foot" }, props.footer) : null)));
+}
+
+// Tooltip: shadcn/ui Tooltip, built on Radix Tooltip (collision-aware placement, hover + focus, Escape).
 function Tooltip(props) {
-  var autoId = React.useId(), id = "fw" + autoId.replace(/:/g, "");
-  var open = React.useState(!!props.defaultOpen);
-  var show = function () { open[1](true); }, hide = function () { open[1](false); };
-  useEscape(React.useCallback(hide, []), open[0]);
-  var child = React.Children.only(props.children);
-  var trigger = React.cloneElement(child, {
-    "aria-describedby": open[0] ? id : undefined,
-    onFocus: function (e) { show(); if (child.props.onFocus) child.props.onFocus(e); },
-    onBlur: function (e) { hide(); if (child.props.onBlur) child.props.onBlur(e); }
-  });
-  return h("span", { className: "fw-tooltip", onMouseEnter: show, onMouseLeave: hide }, trigger,
-    open[0] ? h("span", { role: "tooltip", id: id, className: cx("fw-tooltip__bubble", "fw-tooltip__bubble--" + (props.placement || "top")) }, props.content) : null);
+  var T = lib("RadixTooltip");
+  return h(T.Provider, { delayDuration: props.delay != null ? props.delay : 300, skipDelayDuration: 200 },
+    h(T.Root, { defaultOpen: props.defaultOpen, open: props.open, onOpenChange: props.onOpenChange },
+      h(T.Trigger, { asChild: true }, props.children),
+      h(T.Portal, null,
+        h(T.Content, { side: props.placement || "top", sideOffset: 6, collisionPadding: 8, className: "fw-tooltip" },
+          props.content,
+          h(T.Arrow, { className: "fw-tooltip__arrow", width: 10, height: 5 })))));
 }
 
 function Popover(props) {

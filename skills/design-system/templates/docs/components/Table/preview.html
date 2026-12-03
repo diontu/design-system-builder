@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=330 subtitle="Sortable · selectable · selected row · numbers right-aligned" -->
+<!-- @dsCard group="Data display" height=330 subtitle="TanStack Table: sortable · selectable · selected row · numbers right-aligned" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Table · preview</title></head>
@@ -8,11 +8,14 @@
 var F = window.{{=NS}}, h = React.createElement;
 function Demo() {
   var s = React.useState(['e2']);
-  return h('div', { className: 'fw-demo fw-demo--col' }, h(F.Table, { caption: '{{Shared costs}}', selectable: true, selected: s[0], onSelectChange: s[1], sortKey: 'date', sortDir: 'asc',
-    columns: [{ key: 'item', header: '{{Expense}}' }, { key: 'payer', header: '{{Paid by}}' }, { key: 'date', header: '{{Date}}', sortable: true }, { key: 'status', header: '{{Status}}', render: function (r) { return h(F.Badge, { tone: r.status === '{{Settled}}' ? 'success' : 'warning', icon: r.status === '{{Settled}}' ? 'check' : 'triangle-alert' }, r.status); } }, { key: 'amount', header: '{{Amount}}', align: 'end', sortable: true }],
-    rows: [{ id: 'e1', item: '{{Cabin deposit}}', payer: '{{Maya Chen}}', date: '{{Oct 2}}', status: '{{Settled}}', amount: '{{$552.00}}' },
-      { id: 'e2', item: '{{Groceries}}', payer: '{{Jonas Weber}}', date: '{{Oct 14}}', status: '{{Owed}}', amount: '{{$84.20}}' },
-      { id: 'e3', item: '{{Train to Sintra}}', payer: '{{Priya Nair}}', date: '{{Oct 15}}', status: '{{Owed}}', amount: '{{$37.50}}' }] }));
+  return h('div', { className: 'fw-demo fw-demo--col' }, h(F.Table, { caption: '{{Shared costs}}', selectable: true, selected: s[0], onSelectChange: s[1], defaultSortKey: 'date',
+    columns: [{ key: 'item', header: '{{Expense}}' }, { key: 'payer', header: '{{Paid by}}' },
+      { key: 'date', header: '{{Date}}', sortable: true, sortValue: function (r) { return r.order; } },
+      { key: 'status', header: '{{Status}}', render: function (r) { return h(F.Badge, { tone: r.status === '{{Settled}}' ? 'success' : 'warning', icon: r.status === '{{Settled}}' ? 'check' : 'triangle-alert' }, r.status); } },
+      { key: 'amount', header: '{{Amount}}', align: 'end', sortable: true, sortValue: function (r) { return r.size; } }],
+    rows: [{ id: 'e1', item: '{{Cabin deposit}}', payer: '{{Maya Chen}}', date: '{{Oct 2}}', order: 1, status: '{{Settled}}', amount: '{{$552.00}}', size: 3 },
+      { id: 'e2', item: '{{Groceries}}', payer: '{{Jonas Weber}}', date: '{{Oct 14}}', order: 2, status: '{{Owed}}', amount: '{{$84.20}}', size: 2 },
+      { id: 'e3', item: '{{Train to Sintra}}', payer: '{{Priya Nair}}', date: '{{Oct 15}}', order: 3, status: '{{Owed}}', amount: '{{$37.50}}', size: 1 }] }));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

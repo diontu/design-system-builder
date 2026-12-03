@@ -67,15 +67,37 @@ function Pagination(props) {
     page < count ? h("button", { type: "button", className: "fw-pagination__step", onClick: function () { st[1](page + 1); } }, h("span", null, "Next"), h(Icon, { name: "chevron-right", size: 16 })) : null);
 }
 
+// NavBar: the app bar around shadcn/ui Navigation Menu (Radix Navigation Menu):
+// plain links, or a link with `items` opens a panel of destinations.
 function NavBar(props) {
+  var NM = lib("RadixNavigationMenu");
   var open = React.useState(false);
+  var links = props.links || [];
+  function panelLink(it) {
+    return h("li", { key: it.label },
+      h(NM.Link, { asChild: true, active: !!it.active },
+        h("a", { href: it.href, className: "fw-nav-bar__panel-link" },
+          it.icon ? h(Icon, { name: it.icon, size: 20 }) : null,
+          h("span", { className: "fw-nav-bar__panel-text" },
+            h("span", { className: "fw-nav-bar__panel-title" }, it.label),
+            it.description ? h("span", { className: "fw-nav-bar__panel-desc" }, it.description) : null))));
+  }
   return h("header", { className: cx("fw-nav-bar", props.className) },
     h("div", { className: "fw-nav-bar__inner" },
       h("a", { href: props.homeHref || "#", className: "fw-nav-bar__brand" }, props.brand),
-      h("nav", { "aria-label": "Main", className: cx("fw-nav-bar__nav", open[0] && "is-open"), id: "fw-nav-main" },
-        (props.links || []).map(function (l) { return h("a", { key: l.label, href: l.href, className: "fw-nav-bar__link", "aria-current": l.active ? "page" : undefined }, l.label); })),
+      h(NM.Root, { id: "fw-nav-main", "aria-label": "Main", className: cx("fw-nav-bar__nav", open[0] && "is-open"), defaultValue: props.defaultOpenItem, delayDuration: 150 },
+        h(NM.List, { className: "fw-nav-bar__list" }, links.map(function (l) {
+          if (l.items && l.items.length) {
+            return h(NM.Item, { key: l.label, value: l.label },
+              h(NM.Trigger, { className: cx("fw-nav-bar__link", "fw-nav-bar__trigger", l.active && "is-current") },
+                l.label, h(Icon, { name: "chevron-down", size: 16, className: "fw-nav-bar__chevron" })),
+              h(NM.Content, { className: "fw-nav-bar__content" }, h("ul", { className: "fw-nav-bar__panel" }, l.items.map(panelLink))));
+          }
+          return h(NM.Item, { key: l.label }, h(NM.Link, { href: l.href, active: !!l.active, className: "fw-nav-bar__link" }, l.label));
+        })),
+        h("div", { className: "fw-nav-bar__viewport-wrap" }, h(NM.Viewport, { className: "fw-nav-bar__viewport" }))),
       h("div", { className: "fw-nav-bar__actions" }, props.actions,
-        h("span", { className: "fw-nav-bar__menu" }, h(NS.IconButton, { icon: "menu", label: open[0] ? "Close menu" : "Open menu", "aria-expanded": open[0], "aria-controls": "fw-nav-main", onClick: function () { open[1](!open[0]); } })))));
+        h("span", { className: "fw-nav-bar__menu" }, h(NS.IconButton, { icon: "menu", label: open[0] ? "Close menu" : "Open menu", "aria-expanded": open[0], "aria-controls": "fw-nav-main", tooltip: false, onClick: function () { open[1](!open[0]); } })))));
 }
 
 function SideNav(props) {

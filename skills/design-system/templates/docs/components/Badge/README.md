@@ -26,3 +26,7 @@ static (no interactive states); one style per tone
 
 ## Content
 - One or two words, sentence case: "{{Needs votes}}", "Booked".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/badge.tsx` from this README, `BadgeProps` in `index.d.ts`, `function Badge` in `bundle.js` and the `.fw-badge` styles, then import it everywhere. Don't swap in another library's Badge or build a one-off version in a page.

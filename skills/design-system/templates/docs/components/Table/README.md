@@ -11,17 +11,19 @@
 ## Props
 | prop | type | default | notes |
 |---|---|---|---|
-| columns | Array<{key, header, align, sortable, width, render}> | required | Numbers `align: 'end'`. |
+| columns | Array<{key, header, align, sortable, sortValue, width, render}> | required | Numbers `align: 'end'`. `sortValue` when the shown text doesn't sort right. |
 | rows | Row[] | required |  |
 | rowKey | string | 'id' |  |
 | caption | ReactNode | none | Names the table. |
-| sortKey / sortDir / onSort |  | none | The app sorts; the table shows state. |
+| defaultSortKey / defaultSortDir |  | none | The table sorts by itself from here. |
+| sortKey / sortDir / onSort |  | none | Controlled sorting. |
+| manualSorting | boolean | false | Rows arrive sorted (server-side); the table shows the state only. |
 | selectable / selected / onSelectChange |  | false | Header checkbox selects all. |
 | empty | ReactNode | "Nothing here yet." | Say what goes here. |
 | density | 'comfortable' \| 'compact' | 'comfortable' |  |
 
 ## States
-row hover · row selected (`primary-soft`) · column sorted (`aria-sort`) · empty
+row hover · row selected (`primary-soft`) · column sorted (`aria-sort`, chevron) · some rows selected (header checkbox indeterminate) · empty
 
 ## Accessibility
 - Real `<table>` with `<th scope>`, a caption, and `aria-sort` on sortable headers.
@@ -29,3 +31,7 @@ row hover · row selected (`primary-soft`) · column sorted (`aria-sort`) · emp
 
 ## Content
 - Column headers are short nouns; amounts include currency; dates use one format.
+
+## Implementation
+- Built on the **shadcn/ui Data Table** pattern: `@tanstack/react-table` v8 holds the state (sorting, selection; filtering and pagination when needed), this system's table markup and styles render it.
+- In a repo: `npx shadcn@latest add table checkbox` and `npm install @tanstack/react-table@8`. Build one `components/ui/data-table.tsx` that takes TanStack `ColumnDef`s and renders with `useReactTable`, `getCoreRowModel`, `getSortedRowModel` and `flexRender`, styled as here. Every table in the app uses it; columns are defined next to the page that shows them.
