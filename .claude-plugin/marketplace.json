@@ -1,6 +1,9 @@
 {
   "name": "design-system-builder",
-  "owner": { "name": "diontugit" },
+  "owner": {
+    "name": "diontu"
+  },
+  "description": "A Claude Code plugin that builds a complete, accessible design system in Claude from a short interview.",
   "plugins": [
     {
       "name": "design-system-builder",

@@ -36,7 +36,7 @@ explicitly asked for, which Claude records as an intentional exception.
 ## Install
 
 ```
-/plugin marketplace add diontugit/design-system-builder
+/plugin marketplace add diontu/design-system-builder
 /plugin install design-system-builder@design-system-builder
 ```
 
