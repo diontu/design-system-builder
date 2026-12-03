@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Create a complete design system in Claude as a Design System artifact, from a short interview. Covers brand-organized color (primary/secondary/accent/neutral/status scales plus semantic tokens) in light and dark themes, type, spacing, radius, shadow, motion, layout, Lucide icons, 38 accessible React components with live previews and usage guidelines, writing voice and content rules, and WCAG AA checks, and enforces an anti-pattern list before publishing. Use when someone asks to create, make, build or generate a design system, UI kit, component library, brand system or design tokens, or to add to or revise one made this way.
+description: Create a complete, opinionated design system in Claude as a Design System artifact, from a short interview. Covers brand-organized color (primary/secondary/accent/neutral/status scales plus semantic tokens) in light and dark themes, type, spacing, radius, shadow, motion, layout, Lucide icons, 38 accessible React components with live previews and usage guidelines, writing voice and content rules, and WCAG AA checks, and enforces an anti-pattern list before publishing. Use when someone asks to create, make, build or generate a design system, UI kit, component library, brand system or design tokens, or to add to or revise one made this way.
 ---
 
 # Design system builder
@@ -13,12 +13,13 @@ on format, the type wins; on design content and quality, this skill wins.
 
 `<skill>` = this skill's directory. `<dir>` = the working folder for this
 system: `<scratchpad>/ds-<slug>/` (or the working directory if the person
-wants to keep the source). Run scripts as `python3 <skill>/scripts/<name>.py`.
+wants to keep the source). Run scripts as `<python> <skill>/scripts/<name>.py`, where
+`<python>` is the command the requirements check printed (step 0).
 
 ```
 <dir>/project/   what gets published: README.md, *.md sections, tokens.json, components/, fonts/, assets/
 <dir>/src/       runtime.js, components/*.js, styles/*.css, types/*.d.ts → assembled into project/components/
-<dir>/build/     brief.md, inventory.md, palette.json, contrast-pairs.json, exceptions.json, uploads.json, render/
+<dir>/build/     brief.md, inventory.md, palette.json, contrast-pairs.json, libraries.json, exceptions.json, uploads.json, render/
 ```
 
 ## Non-negotiables
@@ -30,6 +31,11 @@ wants to keep the source). Run scripts as `python3 <skill>/scripts/<name>.py`.
 - **User-given values are exact**: hex codes, fonts, logo, names. Derive around them; never "improve" them.
 - **Both themes, every time.** Light first, then dark.
 - **Never publish until all three checks pass**: contrast, lint, render. Then LOOK at the screenshots.
+  A render check that couldn't run (no browser) has not passed.
+- **Build on the libraries the starter uses.** NavBar is shadcn/ui Navigation Menu (Radix), Tooltip is
+  shadcn/ui Tooltip (Radix), Drawer is shadcn/ui Drawer (vaul), Table is TanStack Table v8 (shadcn's
+  Data Table pattern). They ship pre-built in `project/components/lib/`: restyle these components,
+  never swap in hand-rolled versions or other libraries.
 - **Never draw a logo** the user didn't give you (AP-SYS-07).
 - **Don't weaken a check to make it pass.** If a script flags something that is
   genuinely fine, use the documented mechanism (`@focus-ring-on`, `@export-sub`,
@@ -43,6 +49,20 @@ and `references/interview.md` unless you already have a brief. Read the type's r
 in one more call right after step 2. Don't open `templates/docs/`, `templates/starter/` or
 `src/` to learn how they work: `build/copy-guide.md`, the dials comment and the scripts'
 messages tell you what you need.
+
+### 0. Requirements (before the interview)
+Run the requirements check with a plain shell; it needs no Python:
+- macOS, Linux: `sh <skill>/scripts/preflight.sh`
+- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\preflight.ps1`
+
+It ends with `READY python=<command> browser=<path>`: use that `<command>` as `<python>`
+everywhere below. Otherwise it prints a `MISSING` line for each gap with the install
+command for this machine. Show the person those lines verbatim and ask them to run the
+commands (in Claude Code they can type `! <command>`), or offer to run them yourself once
+they agree; installs may ask for their password. Then run the check again. Don't start the
+interview until it says READY. Node is never needed. Safari can't render headless, so a Mac
+with only Safari needs Chrome (the check says how). `DS_BROWSER=<path>` points the checks at
+a browser installed somewhere unusual.
 
 ### 1. Interview → brief
 Follow `references/interview.md`: one message, 7 short questions, skips allowed.
@@ -69,14 +89,15 @@ between type releases. Follow them where they're more specific than this skill.
 Pick the decisions first (`foundations.md`, `color.md`): fonts, radius scale, durations,
 the domain's extra Lucide icons, and any status colors to shift. Then:
 ```bash
-python3 <skill>/scripts/build.py setup <dir> --name "<Name>" --prefix <p> --namespace <Namespace> \
+<python> <skill>/scripts/build.py setup <dir> --name "<Name>" --prefix <p> --namespace <Namespace> \
   --display "<Display face>" --display-kind serif|sans --body "<Body face>" [--mono "<Mono>"] \
   --radius <sm,md,lg px> --duration <fast,base,slow ms> --icons <domain icons,…> [--stroke <w>] \
   --primary <hex> [--secondary <hex>] [--accent <hex>] [--neutral-hue <deg>] [--neutral-chroma <c>] \
   [--success|--warning|--danger|--info <hex>]
 ```
-It scaffolds `src/` (all 38 components), makes the palette, downloads the fonts and
-Lucide icons, and writes `project/tokens.json` (colors, foundations, type with the
+It scaffolds `src/` (all 38 components), copies the libraries NavBar, Tooltip, Drawer and Table
+are built on into `project/components/lib/` (listed in `build/libraries.json`), makes the
+palette, downloads the fonts and Lucide icons, and writes `project/tokens.json` (colors, foundations, type with the
 "Font files" group first), `build/contrast-pairs.json`, `build/docs/` (the component
 README and preview templates), `build/copy.json` and `build/copy-guide.md`. Don't redo any of that by hand.
 - Status colors that sit too close to a brand hue are moved automatically within their
@@ -121,6 +142,9 @@ app says "budget"), pass `--allow budget`.
   **Agent rules** section is mandatory: base rules, brand don'ts, intentional exceptions.
   Later agents read only this file first, so anything they must obey goes here.
 - `project/content.md`: voice and content rules (`references/content.md`). No emoji, not even as a "don't" example.
+- `project/implementation.md` comes from a template too: how to build with the system in a
+  codebase (the libraries and the shadcn commands, where components live, how to reuse them,
+  the token mapping for shadcn). Each component README ends with its own Implementation section.
 - `project/accessibility.md` and `project/layout.md` come from templates (step 5). Their
   focus, keyboard, motion and layer facts match the starter components, and the contrast
   table is measured from the tokens. If you changed a component's behavior, edit
@@ -135,8 +159,8 @@ Keep the Cover folder bare.
 
 ### 8. Check (stop-and-fix loop)
 ```bash
-python3 <skill>/scripts/build.py check <dir>          # while iterating
-python3 <skill>/scripts/build.py check <dir> --full   # once, before publishing
+<python> <skill>/scripts/build.py check <dir>          # while iterating
+<python> <skill>/scripts/build.py check <dir> --full   # once, before publishing
 ```
 This fills the docs, assembles, and runs contrast, lint and render, printing only failures
 and the screenshot paths. While iterating it renders only the previews whose inputs
@@ -157,8 +181,10 @@ Fix, re-run, look again. Re-read your READMEs and `content.md` against sections 
    `files: [{name, path}]` (≤10 per call). Record each result in `build/uploads.json` as
    `{"assets/Icons/check.svg": {"id": "<id>", "size": <bytes>}}`. Use the size the
    upload reports when it reports one (the store normalizes SVGs); otherwise give the bare id.
-2. `python3 <skill>/scripts/make_index.py <dir> --title "<Name>" --namespace <Namespace> --uploads <dir>/build/uploads.json --by "<user's name or Claude>"`
-   writes `project/design-system.json` and prints the file list in both shapes.
+2. `<python> <skill>/scripts/make_index.py <dir> --title "<Name>" --namespace <Namespace> --uploads <dir>/build/uploads.json --by "<user's name or Claude>"`
+   writes `project/design-system.json` (its `libraries` list React 18, then each library in
+   `build/libraries.json`, in load order) and prints the file list in both shapes, the
+   library files in `components/lib/` included.
 3. ONE publish of everything it lists, the index included:
    - `Artifact` tool: `publish` with `url`, `root: <dir>`, and the printed `file_path` and `files`.
    - `publish_files`: `slug`, `base_version` (from the create result or `get_artifact`) and the
@@ -187,3 +213,7 @@ index records go. Rebuild
 affected parts in `<dir>` (re-read them from the artifact if `<dir>` is gone; the
 component source is the assembled `bundle.js`/`bundle.css`), and re-run all three
 checks before publishing. New exceptions still need the user's explicit request.
+A system made before library support keeps its hand-written NavBar, Tooltip, Drawer and Table
+until someone asks to move them; then run `build.py setup` on `<dir>` again (it adds
+`components/lib/` and `build/libraries.json` when they're missing) and copy those components'
+parts from `templates/starter/` and `templates/docs/`.

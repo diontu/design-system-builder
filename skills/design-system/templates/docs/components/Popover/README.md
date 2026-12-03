@@ -27,3 +27,7 @@ closed · open · focus inside · Escape/outside click closes (focus returns)
 
 ## Content
 - Title names the thing; body explains in one or two sentences.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/popover.tsx` from this README, `PopoverProps` in `index.d.ts`, `function Popover` in `bundle.js` and the `.fw-popover` styles, then import it everywhere. Don't swap in another library's Popover or build a one-off version in a page.

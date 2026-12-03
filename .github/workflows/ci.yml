@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo:
+    name: Repo checks (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 3.9 is what Apple's command-line tools install on macOS; the scripts must run there
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python tests/check_repo.py
+
+  build:
+    name: Build and check a system (${{ matrix.os }}, ${{ matrix.browser }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.12", browser: chromium }
+          - { os: ubuntu-latest, python: "3.12", browser: firefox }
+          - { os: ubuntu-latest, python: "3.9", browser: chromium }
+          - { os: macos-latest, python: "3.12", browser: chromium }
+          - { os: windows-latest, python: "3.12", browser: chromium }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Requirements check (shell)
+        if: runner.os != 'Windows'
+        run: sh skills/design-system/scripts/preflight.sh
+      - name: Requirements check (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File skills/design-system/scripts/preflight.ps1
+
+      - name: Build the fixture from scratch and run every check
+        run: python tests/build_fixture.py "${{ runner.temp }}/fixture" --browser ${{ matrix.browser }}
+
+      - name: Prove the checks catch broken systems
+        run: python tests/run_negative.py "${{ runner.temp }}/fixture"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.os }}-${{ matrix.browser }}-py${{ matrix.python }}
+          path: ${{ runner.temp }}/fixture/build/render/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  libraries:
+    name: Pre-built libraries match vendor/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild from vendor/package-lock.json
+        working-directory: vendor
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: The committed files must be exactly what vendor/ builds
+        run: |
+          git status --porcelain skills/design-system/templates/lib
+          git diff --exit-code skills/design-system/templates/lib

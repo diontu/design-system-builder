@@ -24,3 +24,7 @@ complete (check icon + "Done") · current ("In progress") · upcoming ("Not star
 
 ## Content
 - Labels are nouns for what the step collects: "Dates", "{{Budget}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/stepper.tsx` from this README, `StepperProps` in `index.d.ts`, `function Stepper` in `bundle.js` and the `.fw-stepper` styles, then import it everywhere. Don't swap in another library's Stepper or build a one-off version in a page.

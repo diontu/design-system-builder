@@ -26,3 +26,7 @@ determinate · indeterminate (moving bar; static under reduced motion) · succes
 
 ## Content
 - Label what's progressing: "{{Budget used}}", "{{Finding flights}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/progress-bar.tsx` from this README, `ProgressBarProps` in `index.d.ts`, `function ProgressBar` in `bundle.js` and the `.fw-progress-bar` styles, then import it everywhere. Don't swap in another library's ProgressBar or build a one-off version in a page.

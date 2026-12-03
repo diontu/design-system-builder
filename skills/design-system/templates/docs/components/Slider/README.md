@@ -25,3 +25,7 @@ default · hover · focus-visible (ring on the thumb) · disabled
 
 ## Content
 - Format values with units: "$120 a night", "8 km".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/slider.tsx` from this README, `SliderProps` in `index.d.ts`, `function Slider` in `bundle.js` and the `.fw-slider` styles, then import it everywhere. Don't swap in another library's Slider or build a one-off version in a page.

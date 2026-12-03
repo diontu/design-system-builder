@@ -27,3 +27,7 @@ default · hover · active · focus-visible · selected (`secondary-soft` + chec
 
 ## Content
 - Short nouns: "{{Hikes}}", not "{{Show me hikes}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/tag.tsx` from this README, `TagProps` in `index.d.ts`, `function Tag` in `bundle.js` and the `.fw-tag` styles, then import it everywhere. Don't swap in another library's Tag or build a one-off version in a page.

@@ -29,3 +29,7 @@ open (enter animation, static under reduced motion) · focus trapped inside · c
 
 ## Content
 - Buttons mirror the title: "{{Delete trip}}" / "{{Keep trip}}"; never "Yes" / "No" or "OK" / "Cancel".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/dialog.tsx` from this README, `DialogProps` in `index.d.ts`, `function Dialog` in `bundle.js` and the `.fw-dialog` styles, then import it everywhere. Don't swap in another library's Dialog or build a one-off version in a page.

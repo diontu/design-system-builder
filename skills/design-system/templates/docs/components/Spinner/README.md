@@ -24,3 +24,7 @@ spinning · reduced motion (slow rotation)
 
 ## Content
 - Labels name the thing: "{{Loading places}}".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/spinner.tsx` from this README, `SpinnerProps` in `index.d.ts`, `function Spinner` in `bundle.js` and the `.fw-spinner` styles, then import it everywhere. Don't swap in another library's Spinner or build a one-off version in a page.

@@ -22,3 +22,7 @@ horizontal · vertical · labelled
 
 ## Content
 - Labels are 1–4 words: "Or invite by email".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/divider.tsx` from this README, `DividerProps` in `index.d.ts`, `function Divider` in `bundle.js` and the `.fw-divider` styles, then import it everywhere. Don't swap in another library's Divider or build a one-off version in a page.

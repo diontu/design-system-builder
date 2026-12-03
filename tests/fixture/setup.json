@@ -1,0 +1,6 @@
+{
+ "name": "Fernway", "prefix": "fw", "namespace": "Fernway",
+ "display": "Fraunces", "display_kind": "serif", "body": "Work Sans",
+ "radius": "6,10,16", "duration": "120,180,260", "stroke": "1.75",
+ "primary": "#1f6f5c", "accent": "#e0a03a"
+}

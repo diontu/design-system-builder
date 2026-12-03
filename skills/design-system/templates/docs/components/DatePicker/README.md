@@ -29,3 +29,7 @@ closed · open · day hover · day focus-visible · today (bold, underlined) · 
 
 ## Content
 - Show dates as "Wed, Oct 14, 2026" in the field; never ambiguous numeric dates like 10/14.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/date-picker.tsx` from this README, `DatePickerProps` in `index.d.ts`, `function DatePicker` in `bundle.js` and the `.fw-date-picker` styles, then import it everywhere. Don't swap in another library's DatePicker or build a one-off version in a page.

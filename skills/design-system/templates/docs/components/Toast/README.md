@@ -26,3 +26,7 @@ neutral · success · with action · hover/focus (timer paused)
 
 ## Content
 - "{{Trip archived}}", not "{{Your trip has been successfully archived!}}"
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/toast.tsx` from this README, `ToastProps` in `index.d.ts`, `function Toast` in `bundle.js` and the `.fw-toast` styles, then import it everywhere. Don't swap in another library's Toast or build a one-off version in a page.

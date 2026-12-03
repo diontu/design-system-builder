@@ -12,10 +12,15 @@ export interface BreadcrumbsProps { items: Array<{ label: string; href?: string 
 export declare function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement;
 export interface PaginationProps { pageCount: number; page?: number; defaultPage?: number; onChange?: (page: number) => void; label?: string }
 export declare function Pagination(props: PaginationProps): React.ReactElement;
+export interface NavBarPanelItem { label: string; href: string; description?: string; icon?: string; active?: boolean }
+export interface NavBarLink { label: string; href?: string; active?: boolean; items?: NavBarPanelItem[] }
 export interface NavBarProps {
   /** The product name or logo element. */
   brand: React.ReactNode; homeHref?: string;
-  links?: Array<{ label: string; href: string; active?: boolean }>;
+  /** Built on shadcn/ui Navigation Menu (Radix). A link with `items` opens a panel of destinations. */
+  links?: Array<NavBarLink>;
+  /** Label of a link with items whose panel starts open (previews, onboarding). */
+  defaultOpenItem?: string;
   /** Right-side slot: buttons, avatar. */
   actions?: React.ReactNode;
 }

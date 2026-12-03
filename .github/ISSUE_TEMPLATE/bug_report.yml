@@ -1,0 +1,62 @@
+name: Bug report
+description: Something broke while building, checking or publishing a design system.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. The more of this you fill in, the faster it gets fixed."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened"
+      description: "What you asked Claude for, what happened, and what you expected instead."
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: "Where it went wrong"
+      options:
+        - Requirements check
+        - Interview
+        - Setup (palette, fonts, icons, scaffold)
+        - Check (contrast, lint or render)
+        - Publishing
+        - The published system looks or behaves wrong
+        - Using the system in a codebase
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: "Script output"
+      description: "The output of the failing command, for example `build.py check` or `preflight.sh`. Remove anything private."
+      render: shell
+  - type: textarea
+    id: answers
+    attributes:
+      label: "Interview answers"
+      description: "Optional. Your answers, or the brand colors and fonts you gave, if the bug depends on them."
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Screenshots"
+      description: "Drag in screenshots from `build/render/` or the published system."
+  - type: input
+    id: os
+    attributes:
+      label: "Operating system"
+      placeholder: "macOS 15, Windows 11, Ubuntu 24.04…"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: "Browser the render check used"
+      description: "The render line names it, e.g. \"chromium: Google Chrome\"."
+  - type: input
+    id: versions
+    attributes:
+      label: "Plugin and Python versions"
+      placeholder: "design-system-builder 0.4.0, Python 3.12"

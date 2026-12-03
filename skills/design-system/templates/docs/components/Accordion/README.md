@@ -30,3 +30,7 @@ closed · open (chevron turns, height animates) · hover (underlined title) · f
 
 ## Styling
 Recreates shadcn/ui's accordion with this system's tokens: items divided by `border` (none after the last), 14px medium titles with `space-4` vertical padding, underline on hover, a 16px `text-muted` chevron that rotates when open. It doesn't depend on Radix or Tailwind.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/accordion.tsx` from this README, `AccordionProps` in `index.d.ts`, `function Accordion` in `bundle.js` and the `.fw-accordion` styles, then import it everywhere. Don't swap in another library's Accordion or build a one-off version in a page.

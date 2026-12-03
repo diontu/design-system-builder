@@ -15,32 +15,79 @@ function Card(props) {
     props.footer ? h("div", { className: "fw-card__footer" }, props.footer) : null);
 }
 
+// Table: shadcn/ui Data Table pattern: TanStack Table v8 for the state (sorting, selection),
+// this system's <table> markup and styles for the look.
 function Table(props) {
-  var cols = props.columns || [], rows = props.rows || [];
-  var rowKey = props.rowKey || "id";
-  var sel = props.selected || [];
-  var allSel = rows.length > 0 && rows.every(function (r) { return sel.indexOf(r[rowKey]) !== -1; });
-  var someSel = !allSel && rows.some(function (r) { return sel.indexOf(r[rowKey]) !== -1; });
-  function toggle(id) { if (!props.onSelectChange) return; props.onSelectChange(sel.indexOf(id) === -1 ? sel.concat([id]) : sel.filter(function (x) { return x !== id; })); }
+  var TT = lib("TanStackTable");
+  var cols = props.columns || [], rows = props.rows || [], rowKey = props.rowKey || "id";
+  // sorting: controlled with sortKey/sortDir/onSort, else kept here (defaultSortKey/defaultSortDir)
+  var sortControlled = props.sortKey !== undefined;
+  var sortState = React.useState(props.defaultSortKey ? [{ id: props.defaultSortKey, desc: props.defaultSortDir === "desc" }] : []);
+  var sorting = sortControlled ? (props.sortKey ? [{ id: props.sortKey, desc: props.sortDir === "desc" }] : []) : sortState[0];
+  // selection: controlled with selected/onSelectChange, else kept here
+  var selControlled = props.selected !== undefined;
+  var selState = React.useState([]);
+  var selIds = selControlled ? props.selected : selState[0];
+  var idOf = {}; rows.forEach(function (r) { idOf[String(r[rowKey])] = r[rowKey]; });
+  var rowSelection = {}; selIds.forEach(function (id) { rowSelection[String(id)] = true; });
+
+  var columns = cols.map(function (c) {
+    return {
+      id: c.key, header: c.header, enableSorting: !!c.sortable,
+      accessorFn: c.sortValue || function (r) { return r[c.key]; },
+      cell: function (ctx) { return c.render ? c.render(ctx.row.original) : ctx.row.original[c.key]; },
+      sortingFn: c.sortValue ? "basic" : "alphanumeric",
+      meta: { align: c.align, width: c.width }
+    };
+  });
+  var table = TT.useReactTable({
+    data: rows, columns: columns,
+    state: { sorting: sorting, rowSelection: rowSelection },
+    getRowId: function (r) { return String(r[rowKey]); },
+    getCoreRowModel: TT.getCoreRowModel(),
+    getSortedRowModel: TT.getSortedRowModel(),
+    manualSorting: !!props.manualSorting,
+    enableSortingRemoval: false,
+    enableRowSelection: !!props.selectable,
+    onSortingChange: function (u) {
+      var next = typeof u === "function" ? u(sorting) : u, s0 = next[0];
+      if (!sortControlled) sortState[1](next);
+      if (props.onSort && s0) props.onSort(s0.id, s0.desc ? "desc" : "asc");
+    },
+    onRowSelectionChange: function (u) {
+      var next = typeof u === "function" ? u(rowSelection) : u;
+      var ids = Object.keys(next).filter(function (k) { return next[k]; }).map(function (k) { return idOf[k]; });
+      if (!selControlled) selState[1](ids);
+      if (props.onSelectChange) props.onSelectChange(ids);
+    }
+  });
+  var bodyRows = table.getRowModel().rows;
+  var colCount = cols.length + (props.selectable ? 1 : 0);
   return h("div", { className: cx("fw-table", props.density === "compact" && "fw-table--compact", props.className) },
     h("table", { className: "fw-table__el" },
       props.caption ? h("caption", { className: "fw-table__caption" }, props.caption) : null,
-      h("thead", null, h("tr", null,
-        props.selectable ? h("th", { className: "fw-table__check", scope: "col" }, h(NS.Checkbox, { label: h("span", { className: "fw-sr-only" }, "Select all rows"), checked: allSel, indeterminate: someSel,
-          onChange: function () { if (props.onSelectChange) props.onSelectChange(allSel ? [] : rows.map(function (r) { return r[rowKey]; })); } })) : null,
-        cols.map(function (c) {
-          var sorted = props.sortKey === c.key;
-          var ariaSort = sorted ? (props.sortDir === "desc" ? "descending" : "ascending") : c.sortable ? "none" : undefined;
-          return h("th", { key: c.key, scope: "col", "aria-sort": ariaSort, className: cx(c.align === "end" && "is-end"), style: c.width ? { width: c.width } : null },
-            c.sortable ? h("button", { type: "button", className: cx("fw-table__sort", sorted && "is-sorted"), onClick: function () { if (props.onSort) props.onSort(c.key, sorted && props.sortDir === "asc" ? "desc" : "asc"); } },
-              c.header, h(Icon, { name: sorted && props.sortDir === "desc" ? "chevron-down" : "chevron-up", size: 16 })) : c.header);
-        }))),
-      h("tbody", null, rows.length ? rows.map(function (r) {
-        var isSel = sel.indexOf(r[rowKey]) !== -1;
-        return h("tr", { key: r[rowKey], className: cx(isSel && "is-selected"), "aria-selected": props.selectable ? isSel : undefined },
-          props.selectable ? h("td", { className: "fw-table__check" }, h(NS.Checkbox, { label: h("span", { className: "fw-sr-only" }, "Select " + (r[cols[0].key] || "row")), checked: isSel, onChange: function () { toggle(r[rowKey]); } })) : null,
-          cols.map(function (c) { return h("td", { key: c.key, className: cx(c.align === "end" && "is-end") }, c.render ? c.render(r) : r[c.key]); }));
-      }) : h("tr", null, h("td", { colSpan: cols.length + (props.selectable ? 1 : 0), className: "fw-table__empty" }, props.empty || "Nothing here yet.")))));
+      h("thead", null, table.getHeaderGroups().map(function (hg) {
+        return h("tr", { key: hg.id },
+          props.selectable ? h("th", { className: "fw-table__check", scope: "col" }, h(NS.Checkbox, { label: h("span", { className: "fw-sr-only" }, "Select all rows"),
+            checked: table.getIsAllRowsSelected(), indeterminate: table.getIsSomeRowsSelected(), onChange: function () { table.toggleAllRowsSelected(!table.getIsAllRowsSelected()); } })) : null,
+          hg.headers.map(function (hd) {
+            var col = hd.column, meta = col.columnDef.meta || {}, dir = col.getIsSorted();
+            var label = TT.flexRender(col.columnDef.header, hd.getContext());
+            return h("th", { key: hd.id, scope: "col", "aria-sort": dir ? (dir === "desc" ? "descending" : "ascending") : col.getCanSort() ? "none" : undefined,
+              className: cx(meta.align === "end" && "is-end"), style: meta.width ? { width: meta.width } : null },
+              col.getCanSort() ? h("button", { type: "button", className: cx("fw-table__sort", dir && "is-sorted"), onClick: col.getToggleSortingHandler() },
+                label, h(Icon, { name: dir === "desc" ? "chevron-down" : "chevron-up", size: 16 })) : label);
+          }));
+      })),
+      h("tbody", null, bodyRows.length ? bodyRows.map(function (row) {
+        var isSel = row.getIsSelected();
+        return h("tr", { key: row.id, className: cx(isSel && "is-selected"), "aria-selected": props.selectable ? isSel : undefined },
+          props.selectable ? h("td", { className: "fw-table__check" }, h(NS.Checkbox, { label: h("span", { className: "fw-sr-only" }, "Select " + (row.original[cols[0].key] || "row")), checked: isSel, onChange: function () { row.toggleSelected(); } })) : null,
+          row.getVisibleCells().map(function (cell) {
+            var meta = cell.column.columnDef.meta || {};
+            return h("td", { key: cell.id, className: cx(meta.align === "end" && "is-end") }, TT.flexRender(cell.column.columnDef.cell, cell.getContext()));
+          }));
+      }) : h("tr", null, h("td", { colSpan: colCount, className: "fw-table__empty" }, props.empty || "Nothing here yet.")))));
 }
 
 function Badge(props) {

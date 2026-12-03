@@ -109,6 +109,10 @@ def setup(a):
         if run([script("scaffold.py"), root, "--prefix", a.prefix], quiet=True).returncode:
             sys.exit("setup: scaffold failed")
     os.makedirs(build, exist_ok=True)
+    if not os.path.exists(os.path.join(build, "libraries.json")):
+        sys.path.insert(0, HERE)
+        from scaffold import copy_libraries
+        copy_libraries(root)
     save(os.path.join(build, "setup.json"), cfg)
     # 2. palette
     pal_args = []
@@ -453,4 +457,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32" and not sys.flags.utf8_mode:  # Windows: read and write every file as UTF-8
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8"] + sys.argv, env=dict(os.environ, PYTHONUTF8="1")))
     main()

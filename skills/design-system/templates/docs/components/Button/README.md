@@ -44,3 +44,7 @@ The preview's `is-hover`, `is-active` and `is-focus` classes force a state for d
 ## Do and don't
 - Do pair a `primary` "{{Save trip}}" with a `secondary` or `ghost` "Cancel".
 - Don't place two `primary` buttons side by side.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/button.tsx` from this README, `ButtonProps` in `index.d.ts`, `function Button` in `bundle.js` and the `.fw-button` styles, then import it everywhere. Don't swap in another library's Button or build a one-off version in a page.

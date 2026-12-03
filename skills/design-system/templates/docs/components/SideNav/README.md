@@ -24,3 +24,7 @@ default · hover · active · focus-visible · current (`primary-soft`) · secti
 
 ## Content
 - Item labels are nouns; section titles are short.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/side-nav.tsx` from this README, `SideNavProps` in `index.d.ts`, `function SideNav` in `bundle.js` and the `.fw-side-nav` styles, then import it everywhere. Don't swap in another library's SideNav or build a one-off version in a page.

@@ -9,7 +9,9 @@ Creates <dir>/project, <dir>/src, <dir>/build and copies into src/:
   components/01-actions.js … 06-data.js   all 38 components (+ Radio, AvatarGroup)
   styles/00-base.css … 06-data.css        token-only styles
   types/01-actions.d.ts … 06-data.d.ts    prop docs
-with the CSS class prefix renamed from "fw" to --prefix.
+with the CSS class prefix renamed from "fw" to --prefix, and the libraries some
+components are built on (NavBar, Tooltip, Drawer, Table) into
+project/components/lib/, listed in order in build/libraries.json.
 
 The starter is a STARTING POINT, not the result: restyle styles/*.css to the
 brand's personality (foundations.md: resting style, radius use, density,
@@ -17,12 +19,29 @@ button shape, motion) and keep every state. build.py setup calls this and also
 copies the README/preview templates. Refuses to overwrite an existing src/.
 """
 import argparse
+import json
 import os
+import shutil
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES = os.path.join(os.path.dirname(HERE), "templates")
+
+
+def copy_libraries(root):
+    """Pre-built library scripts → project/components/lib/, their list → build/libraries.json."""
+    lib_src = os.path.join(TEMPLATES, "lib")
+    libs = json.load(open(os.path.join(lib_src, "libraries.json"), encoding="utf-8"))
+    dest = os.path.join(root, "project", "components", "lib")
+    os.makedirs(dest, exist_ok=True)
+    for lib in libs:
+        shutil.copyfile(os.path.join(lib_src, os.path.basename(lib["file"])), os.path.join(dest, os.path.basename(lib["file"])))
+    os.makedirs(os.path.join(root, "build"), exist_ok=True)
+    with open(os.path.join(root, "build", "libraries.json"), "w", encoding="utf-8") as f:
+        json.dump(libs, f, indent=1)
+        f.write("\n")
+    return libs
 
 
 def main():
@@ -51,9 +70,13 @@ def main():
             with open(os.path.join(src, sub, fn), "w", encoding="utf-8") as f:
                 f.write(text)
             count += 1
-    print(f"scaffolded {count} files into {src} with prefix '{a.prefix}'")
+    libs = copy_libraries(root)
+    print(f"scaffolded {count} files into {src} with prefix '{a.prefix}', and {len(libs)} libraries into project/components/lib/")
     print("next: restyle src/styles/*.css for the brand, then assemble.py")
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32" and not sys.flags.utf8_mode:  # Windows: read and write every file as UTF-8
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8"] + sys.argv, env=dict(os.environ, PYTHONUTF8="1")))
     main()

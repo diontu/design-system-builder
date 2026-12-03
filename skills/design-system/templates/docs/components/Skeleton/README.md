@@ -23,3 +23,7 @@ static · pulsing (only when motion is allowed)
 
 ## Content
 - No text inside skeletons.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/skeleton.tsx` from this README, `SkeletonProps` in `index.d.ts`, `function Skeleton` in `bundle.js` and the `.fw-skeleton` styles, then import it everywhere. Don't swap in another library's Skeleton or build a one-off version in a page.

@@ -27,3 +27,7 @@ default · hover · active · focus-visible · selected: line tabs are square an
 ## Content
 - Nouns, sentence case: "{{Itinerary}}", "{{Costs}}".
 - Counts are numbers, not words.
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/tabs.tsx` from this README, `TabsProps` in `index.d.ts`, `function Tabs` in `bundle.js` and the `.fw-tabs` styles, then import it everywhere. Don't swap in another library's Tabs or build a one-off version in a page.

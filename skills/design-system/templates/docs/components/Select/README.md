@@ -30,3 +30,7 @@ closed · open (shared listbox popup, `shadow-md`) · option active (`primary-so
 
 ## Content
 - Option labels are parallel and short: "Evenly", "By custom shares".
+
+## Implementation
+- This system's own component, React only, no other library.
+- In a repo: build it once as `components/ui/select.tsx` from this README, `SelectProps` in `index.d.ts`, `function Select` in `bundle.js` and the `.fw-select` styles, then import it everywhere. Don't swap in another library's Select or build a one-off version in a page.

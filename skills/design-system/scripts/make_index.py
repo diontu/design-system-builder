@@ -11,6 +11,8 @@ Use the size the upload REPORTED (the store may normalize SVGs); a bare id
 string falls back to the local file size.
 With --existing (a revision), every key of the current index is kept and only
 title, namespace, libraries, assetGroups records and lastChange are updated.
+Libraries: React 18, then every entry of build/libraries.json (the pre-built
+scripts in project/components/lib/ that NavBar, Tooltip, Drawer and Table use).
 
 Prints JSON with the same file list in both tool shapes:
   "file_path" + "files": {"project/x": "project/x", …}  for the Artifact tool's publish with root=<system-dir>
@@ -72,6 +74,12 @@ def main():
     index["title"] = a.title
     index["namespace"] = a.namespace
     index["libraries"] = [{"name": "react", "version": "18"}, {"name": "react-dom", "version": "18"}]
+    libs_path = os.path.join(root, "build", "libraries.json")
+    if os.path.exists(libs_path):  # libraries under components/lib/, loaded in this order before bundle.js
+        for lib in json.load(open(libs_path, encoding="utf-8")):
+            if not os.path.exists(os.path.join(proj, lib["file"])):
+                sys.exit(f"make_index: library file project/{lib['file']} is missing (re-run build.py setup)")
+            index["libraries"].append({k: lib[k] for k in ("name", "version", "global", "file")})
 
     for rel, rec in sorted(uploads.items()):
         blob = rec["id"] if isinstance(rec, dict) else rec
@@ -111,4 +119,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32" and not sys.flags.utf8_mode:  # Windows: read and write every file as UTF-8
+        import subprocess
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8"] + sys.argv, env=dict(os.environ, PYTHONUTF8="1")))
     main()
