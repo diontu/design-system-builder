@@ -23,6 +23,9 @@ import urllib.request
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 BLOCK_RE = re.compile(r"/\*\s*([a-z-]+)\s*\*/\s*@font-face\s*{([^}]*)}", re.S)
+# The link may end in .woff2 (fonts.gstatic.com/s/...) or not (fonts.gstatic.com/l/font?kit=...),
+# depending on where the request comes from; format('woff2') is what says it's a woff2.
+SRC_RE = re.compile(r"""url\((https://[^)\s]+)\)\s*format\(\s*['"]woff2['"]\s*\)|url\((https://[^)\s]+\.woff2)\)""")
 
 
 def get(url, tries=3):
@@ -95,7 +98,7 @@ def main():
     for subset, body in BLOCK_RE.findall(css):
         if subset != "latin":
             continue
-        src = re.search(r"url\((https://[^)]+\.woff2)\)", body)
+        src = SRC_RE.search(body)
         weight = re.search(r"font-weight:\s*([0-9 ]+);", body)
         style = re.search(r"font-style:\s*(\w+);", body)
         if not (src and weight):
@@ -107,7 +110,9 @@ def main():
             continue
         seen.add(key)
         fname = f"{slug}-{weight_v.replace(' ', '-')}{'-italic' if style_v == 'italic' else ''}.woff2"
-        data = get(src.group(1))
+        data = get(src.group(1) or src.group(2))
+        if not data.startswith(b"wOF2"):
+            sys.exit(f"fetch_fonts: {a.family!r} {weight_v} downloaded, but it isn't a woff2 file; try again")
         with open(os.path.join(fonts_dir, fname), "wb") as f:
             f.write(data)
         entry = {"family": a.family, "file": f"fonts/{fname}", "weight": weight_v, "style": style_v}
