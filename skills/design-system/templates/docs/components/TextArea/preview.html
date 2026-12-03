@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=200 subtitle="With counter · error" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TextArea · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col', style: { maxWidth: '420px' } },
+  h(F.TextArea, { label: '{{Note for the group}}', maxLength: 280, defaultValue: '{{Pack layers: Sintra gets cold after sunset.}}', hint: '{{Shown at the top of Day 2.}}' })
+));
+</script>
+</body>
+</html>

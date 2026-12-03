@@ -1,0 +1,13 @@
+<!-- @dsCard group="Navigation" height=80 width=960 subtitle="Brand · links with current page · actions" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>NavBar · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(F.NavBar, { brand: '{{Fernway}}', links: [{ label: '{{Trips}}', href: '#', active: true }, { label: '{{Places}}', href: '#' }, { label: '{{Costs}}', href: '#' }],
+  actions: h(F.Button, { variant: 'primary', size: 'sm', iconStart: 'plus' }, '{{New trip}}') }));
+</script>
+</body>
+</html>

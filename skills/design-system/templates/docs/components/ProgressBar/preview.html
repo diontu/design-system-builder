@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=200 subtitle="Determinate · custom value text · indeterminate · small" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ProgressBar · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col', style: { maxWidth: '420px' } },
+  h(F.ProgressBar, { label: '{{Budget used}}', value: 620, max: 850, valueText: '{{$620 of $850}}' }),
+  h(F.ProgressBar, { label: '{{Votes in}}', value: 4, max: 6, valueText: '{{4 of 6 people}}', tone: 'success' }),
+  h(F.ProgressBar, { label: '{{Finding flights}}' }),
+  h(F.ProgressBar, { label: '{{Uploading photo}}', value: 35, size: 'sm' })
+));
+</script>
+</body>
+</html>

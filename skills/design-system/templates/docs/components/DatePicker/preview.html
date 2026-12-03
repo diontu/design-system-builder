@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=470 subtitle="Open calendar · min date · today marker" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DatePicker · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col fw-demo--top', style: { maxWidth: '320px' } },
+  h(F.DatePicker, { label: '{{Arrival}}', defaultValue: '2026-10-14', today: '2026-10-09', min: '2026-10-09', defaultOpen: true, hint: '{{Check-in is from 3 pm.}}' })
+));
+</script>
+</body>
+</html>

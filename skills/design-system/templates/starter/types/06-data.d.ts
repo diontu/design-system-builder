@@ -36,7 +36,17 @@ export interface AvatarProps { name: string; src?: string; size?: 'xs' | 'sm' | 
 export declare function Avatar(props: AvatarProps): React.ReactElement;
 export interface AvatarGroupProps { people: Array<{ name: string; src?: string }>; max?: number; size?: 'xs' | 'sm' | 'md'; label?: string }
 export declare function AvatarGroup(props: AvatarGroupProps): React.ReactElement;
-export interface AccordionProps { items: Array<{ id: string; title: React.ReactNode; content: React.ReactNode; disabled?: boolean }>; multiple?: boolean; defaultOpen?: string[]; headingAs?: 'h2' | 'h3' | 'h4' }
+export interface AccordionProps {
+  items: Array<{ value: string; title: React.ReactNode; content: React.ReactNode; disabled?: boolean }>;
+  /** Like shadcn/ui: `single` (default) opens one at a time; `multiple` lets several stay open. */
+  type?: 'single' | 'multiple';
+  /** Single mode: allow closing the open item. Default true. */
+  collapsible?: boolean;
+  /** Open item(s): a value for single, an array for multiple. */
+  value?: string | string[]; defaultValue?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  headingAs?: 'h2' | 'h3' | 'h4';
+}
 export declare function Accordion(props: AccordionProps): React.ReactElement;
 export interface DividerProps { orientation?: 'horizontal' | 'vertical'; label?: React.ReactNode }
 export declare function Divider(props: DividerProps): React.ReactElement;

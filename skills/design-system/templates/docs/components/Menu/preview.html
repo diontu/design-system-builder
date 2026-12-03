@@ -1,0 +1,16 @@
+<!-- @dsCard group="Navigation" height=300 subtitle="Open · icons · shortcut · danger item" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Menu · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--top' },
+  h(F.Menu, { defaultOpen: true, label: '{{Trip actions}}', trigger: h(F.Button, { iconEnd: 'chevron-down' }, '{{Trip actions}}'), items: [
+    { label: '{{Rename trip}}', icon: 'pencil', shortcut: '{{R}}' }, { label: '{{Invite friends}}', icon: 'users' }, { label: '{{Export itinerary}}', icon: 'external-link' },
+    { separator: true }, { label: '{{Delete trip}}', icon: 'trash-2', danger: true }] })
+));
+</script>
+</body>
+</html>

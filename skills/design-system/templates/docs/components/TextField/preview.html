@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=400 subtitle="Default · icon · password · error · disabled" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TextField · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col', style: { maxWidth: '420px' } },
+  h(F.TextField, { label: '{{Trip name}}', defaultValue: '{{Lisbon in October}}', hint: '{{Everyone in the group sees this name.}}' }),
+  h(F.TextField, { label: '{{Find a place}}', iconStart: 'search', placeholder: '{{Cafés, trails, museums}}' }),
+  h(F.TextField, { label: 'Email', type: 'email', defaultValue: '{{maya@}}', error: '{{That email is missing its domain, like maya@example.com.}}' }),
+  h(F.TextField, { label: '{{Budget per person}}', prefix: '$', suffix: '{{USD}}', defaultValue: '850', disabled: true })
+));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Navigation" height=110 subtitle="Full · collapsed" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Breadcrumbs · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.Breadcrumbs, { items: [{ label: '{{Trips}}', href: '#' }, { label: '{{Lisbon in October}}', href: '#' }, { label: '{{Day 2}}' }] }),
+  h(F.Breadcrumbs, { items: [{ label: '{{Trips}}', href: '#' }, { label: '{{Portugal 2026}}', href: '#' }, { label: '{{Lisbon in October}}', href: '#' }, { label: '{{Day 2}}', href: '#' }, { label: '{{Sintra}}' }] })
+));
+</script>
+</body>
+</html>

@@ -59,12 +59,12 @@ function Pagination(props) {
   var st = useControlled(props.page, props.defaultPage || 1, props.onChange);
   var count = props.pageCount || 1, page = st[0];
   return h("nav", { "aria-label": props.label || "Pagination", className: cx("fw-pagination", props.className) },
-    h("button", { type: "button", className: "fw-pagination__step", disabled: page <= 1, onClick: function () { st[1](page - 1); } }, h(Icon, { name: "chevron-left", size: 16 }), h("span", null, "Previous")),
+    page > 1 ? h("button", { type: "button", className: "fw-pagination__step", onClick: function () { st[1](page - 1); } }, h(Icon, { name: "chevron-left", size: 16 }), h("span", null, "Previous")) : null,
     h("ul", { className: "fw-pagination__pages" }, pageList(page, count).map(function (p) {
       return h("li", { key: p }, typeof p === "string" ? h("span", { className: "fw-pagination__gap", "aria-hidden": true }, "…")
         : h("button", { type: "button", className: "fw-pagination__page", "aria-current": p === page ? "page" : undefined, "aria-label": "Page " + p, onClick: function () { st[1](p); } }, p));
     })),
-    h("button", { type: "button", className: "fw-pagination__step", disabled: page >= count, onClick: function () { st[1](page + 1); } }, h("span", null, "Next"), h(Icon, { name: "chevron-right", size: 16 })));
+    page < count ? h("button", { type: "button", className: "fw-pagination__step", onClick: function () { st[1](page + 1); } }, h("span", null, "Next"), h(Icon, { name: "chevron-right", size: 16 })) : null);
 }
 
 function NavBar(props) {

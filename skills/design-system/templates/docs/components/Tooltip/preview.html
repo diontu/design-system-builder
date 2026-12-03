@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=120 subtitle="Open on an icon button" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tooltip · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo', style: { paddingTop: 'var(--space-12)', paddingLeft: 'var(--space-16)' } },
+  h(F.Tooltip, { content: '{{Show Day 2 on the map}}', defaultOpen: true }, h(F.IconButton, { icon: 'map-pin', label: '{{Show on map}}', tooltip: false, variant: 'secondary' })),
+  h(F.Tooltip, { content: '{{Splits are rounded to the cent}}', placement: 'right' }, h(F.Button, { variant: 'ghost', iconStart: 'info' }, '{{How splits work}}'))
+));
+</script>
+</body>
+</html>

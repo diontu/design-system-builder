@@ -76,21 +76,42 @@ function AvatarGroup(props) {
     rest > 0 ? h("span", { className: cx("fw-avatar", "fw-avatar--" + (props.size || "sm"), "fw-avatar--more"), role: "img", "aria-label": rest + " more" }, h("span", { "aria-hidden": true }, "+" + rest)) : null);
 }
 
+// Accordion: recreates shadcn/ui's accordion (Radix Accordion behavior and shadcn styling).
 function Accordion(props) {
   var autoId = React.useId(), base = "fw" + autoId.replace(/:/g, "");
-  var open = React.useState(props.defaultOpen || []);
-  function flip(id) {
-    var isOpen = open[0].indexOf(id) !== -1;
-    open[1](isOpen ? open[0].filter(function (x) { return x !== id; }) : props.multiple ? open[0].concat([id]) : [id]);
+  var multiple = props.type === "multiple";
+  var collapsible = multiple || props.collapsible !== false;
+  var items = (props.items || []).map(function (it) { return Object.assign({ value: it.value != null ? it.value : it.id }, it); });
+  var toList = function (v) { return v == null ? [] : Array.isArray(v) ? v : [v]; };
+  var st = useControlled(props.value, toList(props.defaultValue), props.onValueChange ? function (next) { props.onValueChange(multiple ? next : next[0] || ""); } : null);
+  var openList = toList(st[0]);
+  var refs = React.useRef({});
+  function flip(v) {
+    var isOpen = openList.indexOf(v) !== -1;
+    if (isOpen && !collapsible) return;
+    st[1](isOpen ? openList.filter(function (x) { return x !== v; }) : multiple ? openList.concat([v]) : [v]);
   }
-  return h("div", { className: cx("fw-accordion", props.className) }, (props.items || []).map(function (it) {
-    var isOpen = open[0].indexOf(it.id) !== -1;
-    var Heading = props.headingAs || "h3";
-    return h("div", { key: it.id, className: "fw-accordion__item" },
+  function onKey(e, i) {
+    var enabled = items.filter(function (t) { return !t.disabled; });
+    var idx = enabled.indexOf(items[i]), next = null;
+    if (e.key === "ArrowDown") next = enabled[(idx + 1) % enabled.length];
+    else if (e.key === "ArrowUp") next = enabled[(idx - 1 + enabled.length) % enabled.length];
+    else if (e.key === "Home") next = enabled[0];
+    else if (e.key === "End") next = enabled[enabled.length - 1];
+    if (next) { e.preventDefault(); refs.current[next.value] && refs.current[next.value].focus(); }
+  }
+  var Heading = props.headingAs || "h3";
+  return h("div", { className: cx("fw-accordion", props.className) }, items.map(function (it, i) {
+    var isOpen = openList.indexOf(it.value) !== -1, state = isOpen ? "open" : "closed";
+    return h("div", { key: it.value, className: "fw-accordion__item", "data-state": state },
       h(Heading, { className: "fw-accordion__heading" },
-        h("button", { type: "button", id: base + "-btn-" + it.id, "aria-expanded": isOpen, "aria-controls": base + "-panel-" + it.id, disabled: it.disabled, className: "fw-accordion__trigger", onClick: function () { flip(it.id); } },
-          h("span", null, it.title), h(Icon, { name: "chevron-down", size: 20, className: "fw-accordion__chevron" }))),
-      h("div", { id: base + "-panel-" + it.id, role: "region", "aria-labelledby": base + "-btn-" + it.id, hidden: !isOpen, className: "fw-accordion__panel" }, it.content));
+        h("button", { type: "button", id: base + "-trigger-" + it.value, ref: function (el) { refs.current[it.value] = el; },
+          "aria-expanded": isOpen, "aria-controls": base + "-content-" + it.value, "aria-disabled": isOpen && !collapsible ? true : undefined,
+          "data-state": state, disabled: it.disabled, className: "fw-accordion__trigger",
+          onClick: function () { flip(it.value); }, onKeyDown: function (e) { onKey(e, i); } },
+          h("span", null, it.title), h(Icon, { name: "chevron-down", size: 16, className: "fw-accordion__chevron" }))),
+      h("div", { id: base + "-content-" + it.value, role: "region", "aria-labelledby": base + "-trigger-" + it.value, "data-state": state, className: "fw-accordion__content" },
+        h("div", { className: "fw-accordion__content-inner" }, h("div", { className: "fw-accordion__body" }, it.content))));
   }));
 }
 

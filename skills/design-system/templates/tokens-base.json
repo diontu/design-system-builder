@@ -1,0 +1,348 @@
+{
+ "spacing": {
+  "note": "4px base. {{Density note: comfortable or compact, and where.}}",
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Gap between an icon and its label."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Inside small controls; gap between tags and badges."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Control horizontal padding; gap between form fields' label and input."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Card padding on phones; gap between form fields."
+   },
+   {
+    "name": "space-5",
+    "value": "20px",
+    "usage": "Dialog and drawer padding."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Card padding on desktop; gap between cards."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Gap between page sections."
+   },
+   {
+    "name": "space-10",
+    "value": "40px",
+    "usage": "Page top margin on desktop."
+   },
+   {
+    "name": "space-12",
+    "value": "48px",
+    "usage": "Empty-state padding; hero spacing."
+   },
+   {
+    "name": "space-16",
+    "value": "64px",
+    "usage": "Large section breaks on marketing-style pages."
+   }
+  ]
+ },
+ "radius": {
+  "note": "{{Radius character in the brand's words, e.g. 'Soft but not bubbly'.}}",
+  "tokens": [
+   {
+    "name": "radius-none",
+    "value": "0",
+    "usage": "Full-bleed images and the nav bar."
+   },
+   {
+    "name": "radius-sm",
+    "value": "{{=R1}}",
+    "usage": "Checkboxes, menu options, tooltips, small icon buttons (--PFX-radius-item)."
+   },
+   {
+    "name": "radius-md",
+    "value": "{{=R2}}",
+    "usage": "Buttons, inputs, menus, alerts (--PFX-radius-control, --PFX-radius-popup)."
+   },
+   {
+    "name": "radius-lg",
+    "value": "{{=R3}}",
+    "usage": "Cards, tables, dialogs, drawers, popovers, toasts (--PFX-radius-container)."
+   },
+   {
+    "name": "radius-full",
+    "value": "9999px",
+    "usage": "Avatars, switches, progress bars, badges and tags (--PFX-radius-chip)."
+   }
+  ]
+ },
+ "shadow": {
+  "note": "{{Resting style, e.g. 'Borders at rest; shadows only for layers that float.'}} Dark theme uses darker, tighter shadows.",
+  "tokens": [
+   {
+    "name": "shadow-sm",
+    "value": {
+     "light": "0 1px 2px {{=INK}}14",
+     "dark": "0 1px 2px #00000080"
+    },
+    "usage": "Elevated cards and the slider thumb."
+   },
+   {
+    "name": "shadow-md",
+    "value": {
+     "light": "0 4px 12px {{=INK}}14, 0 1px 3px {{=INK}}0f",
+     "dark": "0 4px 12px #00000099"
+    },
+    "usage": "Menus, popovers, the date picker, combobox lists."
+   },
+   {
+    "name": "shadow-lg",
+    "value": {
+     "light": "0 16px 40px {{=INK}}24, 0 2px 6px {{=INK}}14",
+     "dark": "0 16px 40px #000000b3"
+    },
+    "usage": "Dialogs, drawers and toasts."
+   },
+   {
+    "name": "focus-ring",
+    "value": "{{=FOCUS}}",
+    "usage": "Keyboard focus on every interactive element: a 2px gap in the page color, then a 2px ring in focus color."
+   }
+  ]
+ },
+ "size": {
+  "note": "Control and icon sizes.",
+  "tokens": [
+   {
+    "name": "size-control-sm",
+    "value": "32px",
+    "usage": "Small buttons and inputs in dense toolbars and tables."
+   },
+   {
+    "name": "size-control-md",
+    "value": "40px",
+    "usage": "Default height of buttons, inputs and selects."
+   },
+   {
+    "name": "size-control-lg",
+    "value": "48px",
+    "usage": "Primary actions on phones and in hero areas."
+   },
+   {
+    "name": "size-icon-sm",
+    "value": "16px",
+    "usage": "Icons inside small controls and badges."
+   },
+   {
+    "name": "size-icon-md",
+    "value": "20px",
+    "usage": "Default icon size next to body text and in buttons."
+   },
+   {
+    "name": "size-icon-lg",
+    "value": "24px",
+    "usage": "Icons in empty states, nav bars and alerts' leading slot."
+   },
+   {
+    "name": "size-touch",
+    "value": "44px",
+    "usage": "Minimum touch target on phones for primary controls."
+   }
+  ]
+ },
+ "duration": {
+  "note": "{{Motion character, e.g. 'Quick and calm; no bounce'.}}",
+  "tokens": [
+   {
+    "name": "duration-fast",
+    "value": "{{=D1}}",
+    "usage": "Hover and press color changes."
+   },
+   {
+    "name": "duration-base",
+    "value": "{{=D2}}",
+    "usage": "Menus, popovers, tooltips appearing."
+   },
+   {
+    "name": "duration-slow",
+    "value": "{{=D3}}",
+    "usage": "Dialogs and drawers entering."
+   }
+  ]
+ },
+ "easing": {
+  "tokens": [
+   {
+    "name": "easing-standard",
+    "value": "cubic-bezier(0.2, 0, 0, 1)",
+    "usage": "Default for color and size changes."
+   },
+   {
+    "name": "easing-enter",
+    "value": "cubic-bezier(0, 0, 0, 1)",
+    "usage": "Layers entering the screen."
+   },
+   {
+    "name": "easing-exit",
+    "value": "cubic-bezier(0.3, 0, 1, 1)",
+    "usage": "Layers leaving the screen."
+   }
+  ]
+ },
+ "zIndex": {
+  "tokens": [
+   {
+    "name": "z-dropdown",
+    "value": "1000",
+    "usage": "Menus, combobox lists, the date picker, popovers."
+   },
+   {
+    "name": "z-sticky",
+    "value": "1100",
+    "usage": "The nav bar and sticky table headers."
+   },
+   {
+    "name": "z-overlay",
+    "value": "1300",
+    "usage": "The scrim behind dialogs and drawers."
+   },
+   {
+    "name": "z-modal",
+    "value": "1400",
+    "usage": "Dialogs and drawers."
+   },
+   {
+    "name": "z-toast",
+    "value": "1500",
+    "usage": "Toasts, above dialogs."
+   },
+   {
+    "name": "z-tooltip",
+    "value": "1600",
+    "usage": "Tooltips, above everything."
+   }
+  ]
+ },
+ "breakpoint": {
+  "tokens": [
+   {
+    "name": "bp-sm",
+    "value": "640px",
+    "usage": "Large phones: two-column card grids start."
+   },
+   {
+    "name": "bp-md",
+    "value": "768px",
+    "usage": "Tablets: side navigation appears."
+   },
+   {
+    "name": "bp-lg",
+    "value": "1024px",
+    "usage": "Laptops: list and detail side by side."
+   },
+   {
+    "name": "bp-xl",
+    "value": "1280px",
+    "usage": "Desktop: content max width reached."
+   }
+  ]
+ },
+ "typeGroups": [
+  {
+   "name": "Display",
+   "family": "display",
+   "note": "{{=DISPLAY}} for titles: {{why the display face fits the brand}}.",
+   "styles": [
+    {
+     "name": "display",
+     "fontSize": "48px",
+     "lineHeight": "52px",
+     "fontWeight": 600,
+     "letterSpacing": "-0.01em",
+     "sample": "{{Big Sur, together}}",
+     "usage": "Hero titles and the cover. One per page at most."
+    },
+    {
+     "name": "h1",
+     "fontSize": "32px",
+     "lineHeight": "40px",
+     "fontWeight": 600,
+     "sample": "{{Lisbon in October}}",
+     "usage": "Page titles."
+    },
+    {
+     "name": "h2",
+     "fontSize": "24px",
+     "lineHeight": "32px",
+     "fontWeight": 600,
+     "sample": "{{Day 2 · Sintra}}",
+     "usage": "Section titles inside a page."
+    }
+   ]
+  },
+  {
+   "name": "Text",
+   "family": "sans",
+   "note": "{{=BODY}} for everything people read and tap.",
+   "styles": [
+    {
+     "name": "h3",
+     "fontSize": "18px",
+     "lineHeight": "26px",
+     "fontWeight": 600,
+     "sample": "{{Where should we eat?}}",
+     "usage": "Card, dialog and drawer titles."
+    },
+    {
+     "name": "body-lg",
+     "fontSize": "17px",
+     "lineHeight": "28px",
+     "fontWeight": 400,
+     "sample": "{{Six friends, four days, one shared plan.}}",
+     "usage": "Intro paragraphs and empty-state text."
+    },
+    {
+     "name": "body",
+     "fontSize": "15px",
+     "lineHeight": "24px",
+     "fontWeight": 400,
+     "sample": "{{Maya added Pastéis de Belém to Day 1.}}",
+     "usage": "Default text."
+    },
+    {
+     "name": "body-sm",
+     "fontSize": "13px",
+     "lineHeight": "20px",
+     "fontWeight": 400,
+     "sample": "{{Votes close when everyone has voted.}}",
+     "usage": "Helper text, table cells, secondary details, in text-muted."
+    },
+    {
+     "name": "label",
+     "fontSize": "14px",
+     "lineHeight": "20px",
+     "fontWeight": 600,
+     "sample": "{{Trip name}}",
+     "usage": "Form labels, buttons, tabs, menu items."
+    },
+    {
+     "name": "caption",
+     "fontSize": "12px",
+     "lineHeight": "16px",
+     "fontWeight": 500,
+     "letterSpacing": "0.01em",
+     "sample": "{{Updated 2 min ago}}",
+     "usage": "Badges, timestamps, metadata."
+    }
+   ]
+  }
+ ]
+}

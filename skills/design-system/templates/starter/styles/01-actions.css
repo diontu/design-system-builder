@@ -1,36 +1,39 @@
-/* Button */
-.fw-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; }
-.fw-button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+/* Button. `.is-hover`, `.is-active`, `.is-focus` mirror the pseudo-classes so previews can show every state at once. */
+.fw-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--fw-radius-button); font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: var(--fw-weight-label); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.fw-button:focus-visible, .fw-button.is-focus { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .fw-button--sm { height: var(--size-control-sm); padding: 0 var(--space-3); font-size: 13px; }
 .fw-button--lg { height: var(--size-control-lg); padding: 0 var(--space-6); font-size: 15px; }
 .fw-button--full { display: flex; width: 100%; }
 .fw-button--primary { background: var(--primary); color: var(--on-primary); }
-.fw-button--primary:hover { background: var(--primary-hover); }
-.fw-button--primary:active { background: var(--primary-active); }
+.fw-button--primary:hover, .fw-button--primary.is-hover { background: var(--primary-hover); }
+.fw-button--primary:active, .fw-button--primary.is-active { background: var(--primary-active); }
 .fw-button--secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
-.fw-button--secondary:hover { background: var(--surface-sunken); }
-.fw-button--secondary:active { background: var(--border); }
+.fw-button--secondary:hover, .fw-button--secondary.is-hover { background: var(--surface-sunken); }
+.fw-button--secondary:active, .fw-button--secondary.is-active { background: var(--border); }
 .fw-button--ghost { background: transparent; color: var(--primary-text); }
-.fw-button--ghost:hover { background: var(--primary-soft); }
-.fw-button--ghost:active { background: var(--primary-soft); color: var(--text); }
+.fw-button--ghost:hover, .fw-button--ghost.is-hover { background: var(--primary-soft); }
+.fw-button--ghost:active, .fw-button--ghost.is-active { background: var(--primary-soft); color: var(--text); }
 .fw-button--danger { background: var(--danger); color: var(--on-danger); }
-.fw-button--danger:hover { background: var(--danger-hover); }
-.fw-button--danger:active { background: var(--danger-active); }
+.fw-button--danger:hover, .fw-button--danger.is-hover { background: var(--danger-hover); }
+.fw-button--danger:active, .fw-button--danger.is-active { background: var(--danger-active); }
 .fw-button:disabled:not(.is-loading) { background: var(--surface-sunken); color: var(--text-disabled); border-color: var(--border); cursor: not-allowed; }
 .fw-button.is-loading { cursor: progress; }
 .fw-button.is-loading .fw-button__label, .fw-button.is-loading .fw-icon { visibility: hidden; }
 .fw-button__spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: inherit; }
 
 /* IconButton */
-.fw-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control-md); height: var(--size-control-md); padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-muted); cursor: pointer; }
-.fw-icon-button--sm { width: var(--size-control-sm); height: var(--size-control-sm); border-radius: var(--radius-sm); }
+.fw-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control-md); height: var(--size-control-md); padding: 0; border: 1px solid transparent; border-radius: var(--fw-radius-button); background: transparent; color: var(--text-muted); cursor: pointer; }
+.fw-icon-button--sm { width: var(--size-control-sm); height: var(--size-control-sm); border-radius: var(--fw-radius-item); }
 .fw-icon-button--lg { width: var(--size-control-lg); height: var(--size-control-lg); }
-.fw-icon-button:hover { background: var(--surface-sunken); color: var(--text); }
-.fw-icon-button:active { background: var(--border); }
-.fw-icon-button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.fw-icon-button:hover, .fw-icon-button.is-hover { background: var(--surface-sunken); color: var(--text); }
+.fw-icon-button:active, .fw-icon-button.is-active { background: var(--border); }
+.fw-icon-button:focus-visible, .fw-icon-button.is-focus { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .fw-icon-button--secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .fw-icon-button--primary { background: var(--primary); color: var(--on-primary); }
-.fw-icon-button--primary:hover { background: var(--primary-hover); color: var(--on-primary); }
+.fw-icon-button--primary:hover, .fw-icon-button--primary.is-hover { background: var(--primary-hover); color: var(--on-primary); }
+.fw-icon-button--primary:active, .fw-icon-button--primary.is-active { background: var(--primary-active); color: var(--on-primary); }
+.fw-icon-button--secondary:hover, .fw-icon-button--secondary.is-hover { background: var(--surface-sunken); }
+.fw-icon-button--secondary:active, .fw-icon-button--secondary.is-active { background: var(--border); }
 .fw-icon-button:disabled { background: transparent; color: var(--text-disabled); border-color: transparent; cursor: not-allowed; }
 
 /* Link */
@@ -44,3 +47,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .fw-button, .fw-icon-button { transition: background-color var(--duration-fast, 120ms) var(--easing-standard, ease), color var(--duration-fast, 120ms) var(--easing-standard, ease); }
 }
+
+/* State matrix (previews): variants down, states across */
+.fw-state-matrix { display: grid; grid-template-columns: max-content repeat(var(--fw-cols, 6), max-content); align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-5); }
+.fw-state-matrix__head { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); }
+.fw-state-matrix__row { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--text); padding-right: var(--space-2); }

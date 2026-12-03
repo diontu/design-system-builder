@@ -1,0 +1,15 @@
+<!-- @dsCard group="Feedback" height=80 subtitle="Sizes · on a primary fill" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Spinner · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo' },
+  h(F.Spinner, { size: 'sm', label: '{{Loading places}}' }), h(F.Spinner, { label: '{{Loading trip}}' }), h(F.Spinner, { size: 'lg', label: '{{Loading map}}' }),
+  h(F.Button, { variant: 'primary', loading: true }, '{{Saving trip}}')
+));
+</script>
+</body>
+</html>

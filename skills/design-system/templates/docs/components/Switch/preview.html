@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=170 subtitle="On · off · disabled" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Switch · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.Switch, { label: '{{Notify me when someone votes}}', defaultChecked: true }),
+  h(F.Switch, { label: '{{Show costs in my currency}}', description: '{{Converts at today’s rate.}}' }),
+  h(F.Switch, { label: '{{Public trip link}}', disabled: true, description: '{{Only the trip owner can change this.}}' })
+));
+</script>
+</body>
+</html>

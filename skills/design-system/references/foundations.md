@@ -37,6 +37,12 @@ Fetch real files with `scripts/fetch_fonts.py`. Avoid the overused list in AP-VI
 | elegant, editorial | "Instrument Serif" / "Instrument Sans" · "Playfair Display" / "Libre Franklin" · "Cormorant" / "Karla" |
 | simple, minimal | "Manrope" · "Plus Jakarta Sans" · "Onest" (one family) |
 
+**Font files go first.** The page lists `fonts/` after the type groups, so make the
+FIRST group `{"name": "Font files", …}` with one style per family: `name` = the family,
+`family` = its key, `fontSize` 24px, `fontWeight` its range ("400 700"), `sample`
+"<Family> · fonts/<file> · <weights>", and `usage` naming the styles that use it and its
+license. Start the README's Type section with the same files as a table. (Lint checks this.)
+
 Type scale: 8–10 styles in `type.groups`, ratio ~1.2 (compact) to 1.25 (spacious):
 
 | style | size / line | weight | use |
@@ -94,13 +100,30 @@ every transition inside `@media (prefers-reduced-motion: no-preference)`.
 
 ## Iconography
 
-Draw 20–30 icons as SVG in ONE consistent style: 24×24 viewBox, `fill="none"`,
-`stroke="currentColor"`, stroke width from the personality (1.5 elegant/calm, 1.75 default,
-2 bold/friendly), round or square caps to match the radius. Minimum set
-used by the components: `check`, `x`, `chevron-down`, `chevron-up`, `chevron-left`,
-`chevron-right`, `plus`, `minus`, `search`, `calendar`, `info`, `alert-triangle`,
-`alert-circle`, `check-circle`, `upload`, `more-horizontal`, `menu`, `user`, `eye`,
-`settings`, `trash`, `edit`, `external-link`, `arrow-left`, `arrow-right`. Then 3–5 domain icons (a travel app: `map-pin`, `plane`, `suitcase`).
-Draw clean geometric paths. Never copy a named icon library's paths from memory
-and call them yours. Files go in `project/assets/Icons/<name>.svg`, uploaded as assets;
-`assemble.py` also inlines them into the `Icon` component.
+**Default: [Lucide](https://lucide.dev)**, unless the user names another set or
+provides their own icons (then use theirs, exactly). Lucide is a consistent
+24×24, stroke-based, round-capped set under the ISC license.
+
+```bash
+python3 <skill>/scripts/fetch_icons.py <dir> --core <domain icons…> [--stroke 1.5|1.75|2]
+```
+
+- `--core` fetches the 27 icons the starter components use: `check`, `x`,
+  `chevron-down/up/left/right`, `plus`, `minus`, `search`, `calendar`, `info`,
+  `triangle-alert`, `circle-alert`, `circle-check`, `upload`, `ellipsis`, `menu`,
+  `user`, `users`, `eye`, `eye-off`, `settings`, `trash-2`, `pencil`, `external-link`,
+  `arrow-left`, `arrow-right`.
+- Add 3–8 domain icons by their Lucide names (a travel app: `map-pin`, `plane`,
+  `tent`, `wallet`; a finance app: `receipt`, `landmark`, `chart-line`). Look names up
+  at lucide.dev/icons; the script reports any name that doesn't exist.
+- Stroke width from the personality: 1.5 for elegant or calm brands, 1.75 for most,
+  2 (Lucide's default) for bold or friendly ones. Use one width for the whole set.
+- The script writes Lucide's ISC license into `assets/Icons/README.md`. Keep it there:
+  the license requires the notice with every copy. Add the style notes above it.
+- Use Lucide's names everywhere (components, docs, the README), so agents can
+  look icons up at lucide.dev.
+- No Lucide icon for a concept? Draw ONE custom icon in Lucide's style (24 grid,
+  same stroke, round caps and joins, 2px padding), save it under a name Lucide
+  doesn't use, and list it as custom in the icons README.
+- Files go in `project/assets/Icons/<name>.svg` and are uploaded as assets;
+  `assemble.py` also inlines them into the `Icon` component.

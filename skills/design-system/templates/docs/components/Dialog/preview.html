@@ -1,0 +1,16 @@
+<!-- @dsCard group="Overlays" height=380 subtitle="Destructive confirmation, open" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dialog · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+function Demo() { var o = React.useState(true); return h('div', null,
+  h('div', { className: 'fw-demo' }, h(F.Button, { variant: 'danger', onClick: function () { o[1](true); } }, '{{Delete trip}}')),
+  h(F.Dialog, { open: o[0], alert: true, size: 'sm', onClose: function () { o[1](false); }, title: '{{Delete “Lisbon in October”?}}', description: '{{The itinerary, votes and costs will be deleted for all 6 people. This can’t be undone.}}',
+    footer: h(React.Fragment, null, h(F.Button, { onClick: function () { o[1](false); } }, '{{Keep trip}}'), h(F.Button, { variant: 'danger' }, '{{Delete trip}}')) })); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

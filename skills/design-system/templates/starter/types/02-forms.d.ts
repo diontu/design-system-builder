@@ -21,11 +21,17 @@ export interface TextAreaProps extends FieldProps, React.TextareaHTMLAttributes<
   maxLength?: number;
 }
 export declare function TextArea(props: TextAreaProps): React.ReactElement;
-export interface SelectOption { value: string; label: string; disabled?: boolean }
-export interface SelectProps extends FieldProps, Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+export interface SelectOption { value: string; label: string; description?: string; disabled?: boolean }
+export interface SelectProps extends FieldProps {
   options: Array<SelectOption | string>;
-  /** Disabled first option shown until a choice is made. */
+  value?: string | null; defaultValue?: string | null; onChange?: (value: string) => void;
+  /** Shown in the trigger until a choice is made. */
   placeholder?: string;
+  /** Adds a hidden input so the value submits with a form. */
+  name?: string;
+  disabled?: boolean; id?: string;
+  /** Preview/testing: start open. */
+  defaultOpen?: boolean;
 }
 export declare function Select(props: SelectProps): React.ReactElement;
 export interface ComboboxOption { value: string; label: string; description?: string }

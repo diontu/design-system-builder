@@ -1,0 +1,17 @@
+<!-- @dsCard group="Feedback" height=400 subtitle="Info · success · warning · danger with action" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Alert · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.Alert, { tone: 'info', title: '{{Voting closes Friday}}' }, '{{Places with the most votes go on the itinerary.}}'),
+  h(F.Alert, { tone: 'success', title: '{{Cabin booked}}', onDismiss: function () {} }, '{{Confirmation sent to all 6 people on the trip.}}'),
+  h(F.Alert, { tone: 'warning', title: '{{2 people haven’t voted}}' }, '{{Maya and Jonas still need to pick a place for Day 3.}}'),
+  h(F.Alert, { tone: 'danger', title: '{{Payment didn’t go through}}', urgent: true, action: h(F.Button, { size: 'sm', variant: 'secondary' }, '{{Update card}}') }, '{{Your card was declined. Use another card to hold the cabin.}}')
+));
+</script>
+</body>
+</html>

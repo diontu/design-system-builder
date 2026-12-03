@@ -45,6 +45,10 @@ accent, neutral and status, naming tokens. Then the rules:>
 
 ## Type
 
+| Font file | Family | Weights | Used for |
+|---|---|---|---|
+| `fonts/<file>` | <Family> | <range> | <styles> |
+
 <Families and why, one line each. Then which style for what:>
 - Page titles `h1`; sections `h2`; card and dialog titles `h3`; body `body`; helper text `body-sm` in `text-muted`; labels and buttons `label`; metadata `caption`.
 
@@ -61,7 +65,7 @@ accent, neutral and status, naming tokens. Then the rules:>
 
 ## Iconography
 
-<Stroke style and width, grid, size tokens, when icons are decorative vs labelled, the list of domain icons.>
+<Lucide (or the user's set): stroke width, size tokens, when icons are decorative vs labelled, the domain icons by their Lucide names, any custom icons. Point to lucide.dev/icons for names.>
 
 ## Brand assets
 

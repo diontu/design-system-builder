@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=330 subtitle="Open with filtered results" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Combobox · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col fw-demo--top', style: { maxWidth: '420px' } },
+  h(F.Combobox, { label: '{{Destination}}', placeholder: '{{Search cities}}', defaultOpen: true, defaultQuery: '{{Li}}', defaultValue: 'o1',
+    options: [{ value: 'o1', label: '{{Lisbon}}', description: '{{Portugal}}' }, { value: 'o2', label: '{{Lima}}', description: '{{Peru}}' }, { value: 'o3', label: '{{Lille}}', description: '{{France}}' }, { value: 'o4', label: '{{Limerick}}', description: '{{Ireland}}' }, { value: 'o5', label: '{{Oslo}}', description: '{{Norway}}' }] })
+));
+</script>
+</body>
+</html>

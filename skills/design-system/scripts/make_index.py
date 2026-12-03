@@ -12,8 +12,9 @@ string falls back to the local file size.
 With --existing (a revision), every key of the current index is kept and only
 title, namespace, libraries, assetGroups records and lastChange are updated.
 
-Prints JSON: {"file_path": <abs index path>, "files": {"project/x": "project/x", …}}
-for one Artifact publish with root=<system-dir>. Uploaded assets are left out
+Prints JSON with the same file list in both tool shapes:
+  "file_path" + "files": {"project/x": "project/x", …}  for the Artifact tool's publish with root=<system-dir>
+  "publish_files": [{"as": "project/x", "path": <abs>}, …, index last]  for publish_files Uploaded assets are left out
 of "files" (they live in the asset store); generated files are never sent.
 """
 import argparse
@@ -37,6 +38,9 @@ def main():
     ap.add_argument("--by", default="Claude")
     ap.add_argument("--note", default="Created with the design-system skill")
     ap.add_argument("--existing")
+    ap.add_argument("--replace-group", action="append", default=[],
+                    help="with --existing: rebuild this asset group from uploads.json only (e.g. swapping the whole icon set). "
+                         "Records dropped here leave their uploads in the store; never use it to remove a person's own assets unasked.")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     proj = os.path.join(root, "project")
@@ -60,6 +64,11 @@ def main():
     else:
         index = {"v": 3, "layout": "files", "createdOnFiles": {"v": 1, "at": now}, "sections": {}, "groups": [],
                  "assetGroups": {}, "blobs": {}, "docs": {"readme": "project/README.md", "sections": []}}
+    for g in a.replace_group:
+        if g in index.get("assetGroups", {}):
+            dropped = sorted(index["assetGroups"][g].get("files", {}))
+            index["assetGroups"][g]["files"], index["assetGroups"][g]["order"] = {}, []
+            print(f"make_index: replacing group {g!r}: {len(dropped)} old records dropped from the index", file=sys.stderr)
     index["title"] = a.title
     index["namespace"] = a.namespace
     index["libraries"] = [{"name": "react", "version": "18"}, {"name": "react-dom", "version": "18"}]
@@ -95,7 +104,10 @@ def main():
             files["project/" + rel] = {"from": "project/" + rel, "contentType": "text/plain"} if re.search(r"\.tsx?$", fn) else "project/" + rel
     if len(files) + 1 > 255:
         print(f"make_index: {len(files) + 1} files: split into calls of ≤255, index in the LAST call", file=sys.stderr)
-    print(json.dumps({"file_path": index_path, "files": dict(sorted(files.items()))}, indent=1))
+    root = os.path.abspath(os.path.dirname(proj))
+    listing = [{"as": k, "path": os.path.join(root, k)} for k in sorted(files)]
+    listing.append({"as": "project/design-system.json", "path": index_path})
+    print(json.dumps({"file_path": index_path, "files": dict(sorted(files.items())), "publish_files": listing}, indent=1))
 
 
 if __name__ == "__main__":

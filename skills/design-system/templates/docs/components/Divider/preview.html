@@ -1,0 +1,16 @@
+<!-- @dsCard group="Data display" height=250 subtitle="Horizontal · labelled · vertical" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Divider · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h('p', { style: { margin: 0 } }, '{{Day 1 · Alfama}}'), h(F.Divider), h('p', { style: { margin: 0 } }, '{{Day 2 · Sintra}}'),
+  h(F.Divider, { label: '{{Or invite by email}}' }),
+  h('div', { style: { display: 'flex', alignItems: 'center' } }, h('span', null, '{{6 people}}'), h(F.Divider, { orientation: 'vertical' }), h('span', null, '{{4 nights}}'))
+));
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "design-system-builder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Interview-driven design systems in Claude: role-organized color in light and dark, type, spacing, motion, icons, 38 accessible components with live previews, voice rules, WCAG AA checks and an enforced anti-pattern list.",
   "author": { "name": "diontugit" },
   "homepage": "https://github.com/diontugit/design-system-builder",

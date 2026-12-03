@@ -1,0 +1,15 @@
+<!-- @dsCard group="Data display" height=300 subtitle="shadcn/ui style · single, collapsible · disabled item" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Accordion · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col', style: { maxWidth: '520px' } }, h(F.Accordion, { type: 'single', collapsible: true, defaultValue: 'split', items: [
+  { value: 'split', title: '{{How are costs split?}}', content: '{{Evenly between everyone on the trip, unless the person who adds an expense sets custom shares.}}' },
+  { value: 'vote', title: '{{When do votes close?}}', content: '{{Votes close when everyone has voted, or at the deadline the trip owner sets.}}' },
+  { value: 'leave', title: '{{Can I leave a trip?}}', content: '{{Yes. Settle your costs first.}}', disabled: true }] })));
+</script>
+</body>
+</html>

@@ -47,6 +47,16 @@ the conventions below apply to anything you add or change.
 
 ## Preview rules (components/<Comp>/preview.html)
 
+The templates in `templates/docs/` already follow these rules; they apply when you
+change a template or add a component.
+
+- **Buttons show a state matrix**: Button and IconButton previews are a labelled grid,
+  variants down the side (Primary, Secondary, Ghost, Danger) and states across the top
+  (Default, Hover, Pressed, Focus, Disabled, Loading), then a Sizes row. Force the
+  static states with the preview-only classes `is-hover`, `is-active` and `is-focus`
+  (the CSS mirrors each pseudo-class with them) and use the `.<p>-state-matrix`
+  helpers. Keep labels short so all columns fit, and set `width=960` on the marker.
+
 - Line 1: `<!-- @dsCard group="<Group>" height=<px> subtitle="<variants shown>" -->`. Height: the content's real height (render_check tells you when it's too small).
 - A small document: `<div id="root"></div>` + one `<script>` rendering with `window.<Namespace>`. No `<iframe>`, no external URLs except pinned CDNs/Google Fonts.
 - Show the main variants and the states that matter (disabled, error, loading,
@@ -97,7 +107,7 @@ Group names are the `group` in each preview marker.
 |---|---|---|
 | **TextField** | type text/email/password (show/hide eye)/number/search; `iconStart`; `prefix`/`suffix` | hover, focus, filled, disabled, read-only, error |
 | **TextArea** | `rows`, `maxLength` with live counter | as TextField; counter announced politely |
-| **Select** | native `<select>` styled, chevron icon | as TextField |
+| **Select** | custom trigger + listbox popup, the SAME popup as Combobox (never the OS-native dropdown); `options` with description/disabled, `name` for forms | select-only combobox pattern: ↓/↑/Enter/Space open, Home/End, typeahead, Escape; option active, selected (check), disabled |
 | **Combobox** | searchable list, `options`, single select, "No matches" row | listbox pattern: ↑↓ Enter Escape, aria-activedescendant, aria-expanded |
 | **Checkbox** | `label`, `description`, `indeterminate` | checked, indeterminate, hover, focus, disabled, error; native input |
 | **RadioGroup** (exports **Radio** too) | `options`, horizontal/vertical, `description` per option | checked, focus, disabled, error; fieldset + legend |
@@ -109,9 +119,9 @@ Group names are the `group` in each preview marker.
 ### Navigation
 | Component | Variants / props | States & notes |
 |---|---|---|
-| **Tabs** | line / contained; `items`, `value` | selected, hover, focus; tablist pattern with arrow keys |
+| **Tabs** | line / contained; `items`, `value` | line tabs are square; the selected one swaps the 1px track for a 1px `primary` line (no rounded corners, no thicker bar); hover, focus; tablist pattern with arrow keys |
 | **Breadcrumbs** | `items`, collapses middle on overflow | current page = aria-current, not a link |
-| **Pagination** | `page`, `pageCount`, prev/next, ellipsis | current (aria-current), disabled ends |
+| **Pagination** | `page`, `pageCount`, prev/next, ellipsis | current (aria-current); leave out Previous on the first page and Next on the last (don't show them disabled) |
 | **NavBar** | top app bar: logo/name slot, nav links, actions slot | active link (aria-current), responsive collapse to a menu button |
 | **SideNav** | sections, items with icons, badge counts, collapsible | active (aria-current), hover, focus |
 | **Stepper** | horizontal steps: complete / current / upcoming | current = aria-current="step"; complete shows check icon + text |
@@ -143,7 +153,7 @@ Group names are the `group` in each preview marker.
 | **Badge** | tone neutral/primary/success/warning/danger/info; dot variant | static; with status tones pair with text |
 | **Tag** | removable (x button labelled "Remove <name>"), selectable | hover, focus, selected |
 | **Avatar** | image, initials fallback, size xs–lg, status dot with sr text; AvatarGroup overflow "+3" | broken image → initials |
-| **Accordion** | single / multiple open; items with title + content | expanded, hover, focus; button with aria-expanded |
+| **Accordion** | recreates **shadcn/ui's accordion**: `type` single/multiple, `collapsible`, `value`/`defaultValue`/`onValueChange`; items divided by `border`, none after the last; 14px medium titles, hover underline, rotating 16px chevron, height animation | open, closed, hover, focus, disabled; ↓/↑/Home/End between titles (Radix behavior) |
 | **Divider** | horizontal / vertical, with label | decorative uses role="separator" only when it separates content |
 | **Icon** | the icon set (from runtime.js) | preview shows every icon with its name, in a grid; aria-hidden unless `label` |
 
@@ -158,6 +168,14 @@ Group names are the `group` in each preview marker.
    `render_check.py --only <those components>`. Read the screenshots and fix before the next group.
 
 ## Things the test run caught (check these every time)
+
+- Disabled Checkbox, Radio and Switch: the label goes `text-disabled` and its cursor
+  is `not-allowed`, never a pointer. Put `is-disabled` on the component root (the input
+  and the label text aren't siblings, so `:disabled ~` selectors can't reach the label).
+- An icon beside error or helper text is aligned with the text's first line
+  (16px icon on a 20px line: 2px top offset), never floating above or below it.
+- Select vs Menu: Select keeps a chosen value for a form; Menu runs an action and keeps
+  nothing. Both popups (and Combobox's) share one look.
 
 - Preview frames are about 720px wide: a component with a breakpoint (NavBar)
   needs `width=960` in its marker to show the desktop layout.

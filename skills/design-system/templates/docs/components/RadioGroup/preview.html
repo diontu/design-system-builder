@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=250 subtitle="Vertical with descriptions · horizontal" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>RadioGroup · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.RadioGroup, { label: '{{Where should we stay?}}', defaultValue: 'o1', options: [
+    { value: 'o1', label: '{{Cabin near the trailhead}}', description: '{{4 beds · $92 per person a night}}' },
+    { value: 'o2', label: '{{Hotel in town}}', description: '{{3 rooms · $140 per person a night}}' },
+    { value: 'o3', label: '{{Campground}}', description: '{{Bring tents · $18 per person a night}}', disabled: true }] }),
+  h(F.RadioGroup, { label: '{{Pace}}', orientation: 'horizontal', defaultValue: 'r1', options: [{ value: 'r1', label: '{{Easy}}' }, { value: 'r2', label: '{{Mixed}}' }, { value: 'r3', label: '{{Packed}}' }] })
+));
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=300 width=960 subtitle="Variants × states · sizes" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+var states = [['Default', ''], ['Hover', 'is-hover'], ['Pressed', 'is-active'], ['Focus', 'is-focus'], ['Disabled', 'disabled'], ['Loading', 'loading']];
+var variants = [['Primary', 'primary', '{{Save trip}}'], ['Secondary', 'secondary', '{{Invite}}'], ['Ghost', 'ghost', '{{Skip}}'], ['Danger', 'danger', '{{Delete trip}}']];
+var cells = [h('span', { key: 'c' })].concat(states.map(function (s) { return h('span', { key: s[0], className: 'fw-state-matrix__head' }, s[0]); }));
+variants.forEach(function (v) {
+  cells.push(h('span', { key: v[0], className: 'fw-state-matrix__row' }, v[0]));
+  states.forEach(function (s) {
+    var p = { key: v[0] + s[0], variant: v[1] };
+    if (s[1] === 'disabled') p.disabled = true; else if (s[1] === 'loading') p.loading = true; else if (s[1]) p.className = s[1];
+    cells.push(h(F.Button, p, v[2]));
+  });
+});
+cells.push(h('span', { key: 'sz', className: 'fw-state-matrix__row' }, 'Sizes'));
+cells.push(h(F.Button, { key: 's1', variant: 'primary', size: 'sm' }, 'Small'), h(F.Button, { key: 's2', variant: 'primary' }, 'Medium'), h(F.Button, { key: 's3', variant: 'primary', size: 'lg' }, 'Large'));
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-state-matrix' }, cells));
+</script>
+</body>
+</html>

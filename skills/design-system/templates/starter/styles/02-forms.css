@@ -4,7 +4,7 @@
 .fw-field__req { font-weight: 400; color: var(--text-muted); }
 .fw-field__hint { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-muted); }
 .fw-field__error { margin: 0; display: flex; align-items: flex-start; gap: var(--space-1); font-size: 13px; line-height: 20px; color: var(--danger-text); }
-.fw-field__error .fw-icon { margin-top: var(--space-1); }
+.fw-field__error .fw-icon { margin-top: 2px; } /* centers the 16px icon on the 20px first line */
 .fw-field__icon { color: var(--text-muted); }
 .fw-field__affix { color: var(--text-muted); font-size: 15px; }
 .fw-field__reveal { display: inline-flex; align-items: center; justify-content: center; width: var(--size-control-sm); height: var(--size-control-sm); margin-right: calc(var(--space-2) * -1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
@@ -14,7 +14,7 @@
 /* The shared control box: TextField, TextArea, Select, Combobox, DatePicker */
 .fw-text-field__box, .fw-text-area__box, .fw-select__box, .fw-combobox__box, .fw-date-picker__box {
   position: relative; display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-md); padding: 0 var(--space-3);
-  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 15px; line-height: 24px; text-align: left;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--fw-radius-control); font-family: var(--font-sans); font-size: 15px; line-height: 24px; text-align: left;
 }
 .fw-text-field__box--lg { min-height: var(--size-control-lg); }
 .fw-text-area__box { align-items: stretch; padding: var(--space-2) var(--space-3); }
@@ -30,26 +30,34 @@
 .fw-input--multiline { resize: vertical; min-height: 96px; }
 .fw-text-area__count { align-self: flex-end; font-size: 12px; line-height: 16px; color: var(--text-muted); }
 
-/* Select */
-.fw-select__native { appearance: none; -webkit-appearance: none; padding-right: var(--space-6); cursor: pointer; }
-.fw-select__chevron { position: absolute; right: var(--space-3); pointer-events: none; color: var(--text-muted); }
+/* Select: a button that opens the same listbox popup as Combobox */
+.fw-select { position: relative; }
+.fw-select__box { width: 100%; cursor: pointer; }
+.fw-select__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-select__placeholder { flex: 1; color: var(--text-muted); }
+.fw-select__chevron { color: var(--text-muted); }
+.fw-select__box[aria-expanded="true"] .fw-select__chevron { transform: rotate(180deg); }
 
 /* Combobox */
 .fw-combobox { position: relative; }
 .fw-combobox__toggle { display: inline-flex; border: 0; padding: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
-.fw-combobox__list { position: absolute; z-index: var(--z-dropdown, 1000); left: 0; right: 0; top: calc(100% + var(--space-1)); margin: 0; padding: var(--space-1); list-style: none; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); max-height: 240px; overflow: auto; }
-.fw-combobox__option { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); cursor: pointer; font-size: 15px; }
-.fw-combobox__option.is-active { background: var(--primary-soft); }
-.fw-combobox__option[aria-selected="true"] { font-weight: 600; }
-.fw-combobox__desc { margin-left: auto; font-size: 13px; color: var(--text-muted); }
-.fw-combobox__check { color: var(--primary-text); }
-.fw-combobox__empty { padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: 13px; }
+
+/* Listbox popup: shared by Select and Combobox */
+.fw-listbox { position: absolute; z-index: var(--z-dropdown, 1000); left: 0; right: 0; top: calc(100% + var(--space-1)); margin: 0; padding: var(--space-1); list-style: none; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--fw-radius-popup); box-shadow: var(--shadow-md); max-height: 240px; overflow: auto; }
+.fw-listbox__option { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--fw-radius-item); cursor: pointer; font-size: 15px; }
+.fw-listbox__option.is-active { background: var(--primary-soft); }
+.fw-listbox__option[aria-selected="true"] { font-weight: 600; }
+.fw-listbox__option[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
+.fw-listbox__desc { margin-left: auto; font-size: 13px; color: var(--text-muted); }
+.fw-listbox__check { margin-left: auto; color: var(--primary-text); }
+.fw-listbox__desc + .fw-listbox__check { margin-left: 0; }
+.fw-listbox__empty { padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: 13px; }
 
 /* Checkbox & Radio */
 .fw-checkbox, .fw-radio, .fw-switch { display: flex; align-items: flex-start; gap: var(--space-3); }
 .fw-checkbox__control, .fw-radio__control { position: relative; flex: none; width: 20px; height: 20px; margin-top: 2px; }
 .fw-checkbox__input, .fw-radio__input { position: absolute; inset: -12px; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: pointer; }
-.fw-checkbox__box { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: transparent; }
+.fw-checkbox__box { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--border-strong); border-radius: var(--fw-radius-item); background: var(--surface); color: transparent; }
 .fw-checkbox__input:hover + .fw-checkbox__box, .fw-radio__input:hover + .fw-radio__dot { border-color: var(--text); }
 .fw-checkbox__input:checked + .fw-checkbox__box, .fw-checkbox__input:indeterminate + .fw-checkbox__box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .fw-checkbox__input:focus-visible + .fw-checkbox__box, .fw-radio__input:focus-visible + .fw-radio__dot { box-shadow: var(--focus-ring); }
@@ -63,7 +71,8 @@
 .fw-checkbox__text { display: flex; flex-direction: column; }
 .fw-checkbox__label { font-size: 15px; line-height: 24px; color: var(--text); cursor: pointer; }
 .fw-checkbox__desc { font-size: 13px; line-height: 20px; color: var(--text-muted); }
-.fw-checkbox__input:disabled ~ .fw-checkbox__text .fw-checkbox__label { color: var(--text-disabled); }
+.fw-checkbox.is-disabled .fw-checkbox__label, .fw-radio.is-disabled .fw-checkbox__label, .fw-switch.is-disabled .fw-checkbox__label { color: var(--text-disabled); cursor: not-allowed; }
+.fw-checkbox.is-disabled .fw-checkbox__desc, .fw-radio.is-disabled .fw-checkbox__desc, .fw-switch.is-disabled .fw-checkbox__desc { color: var(--text-disabled); }
 .fw-radio__dot { display: block; width: 20px; height: 20px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--surface); }
 .fw-radio__input:checked + .fw-radio__dot { border: 6px solid var(--primary); background: var(--on-primary); }
 .fw-radio-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
@@ -107,7 +116,7 @@
 .fw-date-picker { position: relative; }
 .fw-date-picker__box { width: 100%; cursor: pointer; }
 .fw-date-picker__placeholder { color: var(--text-muted); }
-.fw-date-picker__panel { position: absolute; z-index: var(--z-dropdown, 1000); top: calc(100% + var(--space-1)); left: 0; padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.fw-date-picker__panel { position: absolute; z-index: var(--z-dropdown, 1000); top: calc(100% + var(--space-1)); left: 0; padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--fw-radius-container); box-shadow: var(--shadow-md); }
 .fw-date-picker__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
 .fw-date-picker__month { font-size: 14px; font-weight: 600; }
 .fw-date-picker__grid { border-collapse: collapse; }
@@ -123,7 +132,7 @@
 
 /* FileUpload */
 .fw-file-upload { display: flex; flex-direction: column; gap: var(--space-2); }
-.fw-file-upload__zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-6); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: center; }
+.fw-file-upload__zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-6); border: 1px dashed var(--border-strong); border-radius: var(--fw-radius-container); background: var(--surface); text-align: center; }
 .fw-file-upload__zone:hover { border-color: var(--text-muted); }
 .fw-file-upload__zone:focus-within { border-color: var(--focus); box-shadow: var(--focus-ring); }
 .fw-file-upload__zone .fw-field__hint { flex-basis: 100%; }
@@ -133,7 +142,7 @@
 .fw-file-upload__icon { color: var(--primary-text); }
 .fw-file-upload__text { color: var(--text); }
 .fw-file-upload__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.fw-file-upload__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.fw-file-upload__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--fw-radius-control); background: var(--surface); }
 .fw-file-upload__status { color: var(--success-text); }
 .fw-file-upload__item.has-error .fw-file-upload__status, .fw-file-upload__item.has-error .fw-file-upload__size { color: var(--danger-text); }
 .fw-file-upload__meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }

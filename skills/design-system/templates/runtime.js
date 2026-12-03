@@ -76,12 +76,12 @@ function Icon(props) {
   var size = props.size || 20;
   var a = def.a || {};
   return h("svg", {
-    className: cx("ds-icon", props.className),
+    className: cx("fw-icon", props.className),
     width: size, height: size,
     viewBox: a.viewBox || "0 0 24 24",
     fill: a.fill || "none",
     stroke: "currentColor",
-    strokeWidth: a["stroke-width"] || 1.75,
+    strokeWidth: a["stroke-width"] || 2,
     strokeLinecap: a["stroke-linecap"] || "round",
     strokeLinejoin: a["stroke-linejoin"] || "round",
     role: props.label ? "img" : undefined,

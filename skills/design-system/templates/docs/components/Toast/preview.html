@@ -1,0 +1,15 @@
+<!-- @dsCard group="Feedback" height=170 subtitle="Neutral with Undo · success" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Toast · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col fw-demo--top' },
+  h(F.Toast, { action: 'Undo', onAction: function () {}, onClose: function () {} }, '{{Trip archived}}'),
+  h(F.Toast, { tone: 'success', onClose: function () {} }, '{{Invite sent to jonas@example.org}}')
+));
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Create a complete design system in Claude as a Design System artifact, from a short interview. Covers brand-organized color (primary/secondary/accent/neutral/status scales plus semantic tokens) in light and dark themes, type, spacing, radius, shadow, motion, layout, an icon set, 38 accessible React components with live previews and usage guidelines, writing voice and content rules, and WCAG AA checks, and enforces an anti-pattern list before publishing. Use when someone asks to create, make, build or generate a design system, UI kit, component library, brand system or design tokens, or to add to or revise one made this way.
+description: Create a complete design system in Claude as a Design System artifact, from a short interview. Covers brand-organized color (primary/secondary/accent/neutral/status scales plus semantic tokens) in light and dark themes, type, spacing, radius, shadow, motion, layout, Lucide icons, 38 accessible React components with live previews and usage guidelines, writing voice and content rules, and WCAG AA checks, and enforces an anti-pattern list before publishing. Use when someone asks to create, make, build or generate a design system, UI kit, component library, brand system or design tokens, or to add to or revise one made this way.
 ---
 
 # Design system builder
@@ -45,48 +45,64 @@ brand don'ts as `AP-BRAND-NN`, and assumptions. Write `build/inventory.md`:
 the 38 components from `references/components.md` as a checklist (or the user's own list).
 
 ### 2. Create the artifact; read the type's references
-One Artifact `publish` with `type_url` = the **Design System** type (find it with
-`action: "list", scope: "types"`), `title` = the system's name,
-`auto_open: "after_first_write"`, and no files. Never pass `type_url` again.
-Then, on the returned `url`, read `artifact-type/reference/format.md`,
-`craft.md` and `cover.md` in one `read` with `paths`. They define the
-file shapes, the preview contract and the cover, and they may change between
-type releases. Follow them where they're more specific than this skill.
+Artifact tools come in two shapes depending on the client. Use whichever this session has:
 
-### 3. Scaffold and tokens
+| Step | One `Artifact` tool | Separate artifact tools |
+|---|---|---|
+| Find the type | `action: "list", scope: "types"` | `list_types` (query "Design System") |
+| Create | `publish` with `type_url`, `title`, `auto_open: "after_first_write"`, no files | `create_from_type` with the type's `slug` and `title` |
+| Read the type's references | `read` with `paths` | `read_file` with `paths` |
+
+Create it ONCE, titled with the system's name; never create from the type again.
+Then read `artifact-type/reference/format.md`, `craft.md` and `cover.md` in one call.
+They define the file shapes, the preview contract and the cover, and they may change
+between type releases. Follow them where they're more specific than this skill.
+
+### 3. Setup (one command)
+Pick the decisions first (`foundations.md`, `color.md`): fonts, radius scale, durations,
+the domain's extra Lucide icons, and any status colors to shift. Then:
 ```bash
-python3 <skill>/scripts/scaffold.py <dir> --prefix <p>
+python3 <skill>/scripts/build.py setup <dir> --name "<Name>" --prefix <p> --namespace <Namespace> \
+  --display "<Display face>" --display-kind serif|sans --body "<Body face>" [--mono "<Mono>"] \
+  --radius <sm,md,lg px> --duration <fast,base,slow ms> --icons <domain icons,…> [--stroke <w>] \
+  --primary <hex> [--secondary <hex>] [--accent <hex>] [--neutral-hue <deg>] [--neutral-chroma <c>] \
+  [--success|--warning|--danger|--info <hex>]
 ```
-- **Color**: `references/color.md`. Run `make_palette.py`, resolve every
-  warning (brand hue near a status hue → shift the status color or document it),
-  paste `color` into `project/tokens.json`, write `build/contrast-pairs.json`,
-  add `focus-ring`. Rewrite the brand roles' usage notes with real uses.
-- **Type**: pick faces (`foundations.md`); `fetch_fonts.py <dir> "<Family>" --weights 400..700`
-  for each; printed entries → `type.fonts`; stacks → `type.families`; 8–10 styles
-  in `type.groups`, each with a domain `sample` and a `usage`.
-- **Spacing, radius, shadow, size, duration, easing, zIndex, breakpoint**: `foundations.md`.
-  Every family is `{"note", "tokens": [{"name","value","usage"}]}`; `shadow` per theme.
-- Run `check_contrast.py <dir>` now; fix before going on.
+It scaffolds `src/` (all 38 components), makes the palette, downloads the fonts and
+Lucide icons, and writes `project/tokens.json` (colors, foundations, type with the
+"Font files" group first), `build/contrast-pairs.json`, `build/docs/` (the component
+README and preview templates) and `build/copy.json`. Don't redo any of that by hand.
+- If it prints a WARNING (a brand hue near a status hue), re-run setup with the status
+  color shifted (`--info`, `--warning`…), or keep it and say why in the README.
+- Then edit `project/tokens.json` in place, with small edits, not a rewrite: the brand roles'
+  usage notes (real uses in this product), and any foundation value the brief changes.
+  The `{{…}}` notes and type samples in it are filled from `copy.json` in step 5.
 
-### 4. Icons
-Draw the set (`foundations.md`, Iconography) into `project/assets/Icons/*.svg`
-plus `project/assets/Icons/README.md` (style, stroke, sizes, and that the files are single-ink `currentColor`).
+### 4. Brand dials
+The components read a handful of dials at the top of `src/styles/00-base.css`:
+radius per kind of element (`--<p>-radius-control/-button/-item/-popup/-container/-chip`),
+resting style (`--<p>-resting-border/-shadow`) and label weight. Set them from the
+brief (pill buttons for a playful brand, small radii for an editorial one, shadow at rest
+for a soft one). That's usually the whole restyle. Touch other CSS only for something
+the dials can't express, and keep every state and selector the linter checks.
+Change JS only to add brand variants or fix behavior. Add the icon style notes
+(stroke, sizes, domain icons) to the top of `project/assets/Icons/README.md`.
 
-### 5. Components
-The scaffold gave you all 38 components in `src/`. They're tested and accessible,
-and they use tokens only. Make them this brand's:
-- Restyle `src/styles/*.css` to the brief: resting style (borders vs shadows),
-  which radius each component uses (pill buttons for a playful brand, square
-  corners for an editorial one), density, focus treatment, motion. Keep every
-  state and selector the linter checks. Change JS only to add brand variants or fix behavior.
-- Write `project/components/<Comp>/README.md` and `preview.html` for each one,
-  with this brand's domain content (`components.md` → Preview rules, README headings).
-- Then, in batches of a group at a time:
-```bash
-python3 <skill>/scripts/assemble.py <dir> --namespace <Namespace>
-python3 <skill>/scripts/render_check.py <dir> --only <Comp1>,<Comp2>,…
-```
-Read each screenshot. Tick components off in `build/inventory.md`.
+### 5. Component docs: rewrite the copy, not the files
+`build/copy.json` holds every piece of example wording from the templates, keyed by
+component (and `tokens` for the type samples and notes). The values start as a sample
+trip-planner brand's wording. **Rewrite every value for this brand's domain and voice**
+in one pass (one Write of the whole file); keep the keys. Rules:
+- Keep values that belong together consistent: a Combobox query must still match an
+  option label, a status compared in code uses one spelling, names repeat across a demo.
+- Generic UI words are already outside `copy.json`; leave the structure alone.
+- To change a component's doc beyond its wording (a brand variant, a removed prop),
+  edit its template in `build/docs/components/<Comp>/`, never
+  `project/components/<Comp>/`, which is regenerated.
+- Icon README: also fix the icon count and stroke in its line 2 value.
+`build.py check` (step 8) fills the templates. It fails if a value is empty or the
+sample brand's wording is left. If a flagged word genuinely fits this brand (a budgeting
+app says "budget"), pass `--allow budget`.
 
 ### 6. Docs (the brand book)
 - `project/README.md` from `<skill>/templates/README.template.md`. The
@@ -106,11 +122,10 @@ Keep the Cover folder bare.
 
 ### 8. Check (stop-and-fix loop)
 ```bash
-python3 <skill>/scripts/check_contrast.py <dir>
-python3 <skill>/scripts/lint_system.py <dir> --prefix <p>
-python3 <skill>/scripts/render_check.py <dir> --per-page 20
+python3 <skill>/scripts/build.py check <dir>            # or --only Button,Select while iterating
 ```
-All three must exit 0. Then **Read every screenshot** (light and dark) and look for what
+This fills the docs, assembles, and runs contrast, lint and render, printing only failures
+and the screenshot paths. ALL PASS is required.  Then **Read every screenshot** (light and dark) and look for what
 scripts can't see:
 - clipped or overflowing content, tooltips or popovers cut off at the frame edge;
 - controls that look wrong (oversized radios, faint checkmarks on unchecked boxes);
@@ -121,17 +136,23 @@ scripts can't see:
 Fix, re-run, look again. Re-read your READMEs and `content.md` against sections 5–6 of the anti-patterns.
 
 ### 9. Publish
-1. Upload every image under `assets/` as an asset: Artifact `publish` with `url`, `asset: true`,
-   `file_paths: [...]` (≤25 per call). Record each result in `build/uploads.json` as
-   `{"assets/Icons/check.svg": {"id": "<id>", "size": <reported bytes>}}`. Use the
-   size the upload reports, since the store normalizes SVGs.
+1. Upload every image under `assets/` as an asset: `Artifact` `publish` with `url`,
+   `asset: true`, `file_paths` (≤25 per call), or `upload_asset` with `slug` and
+   `files: [{name, path}]` (≤10 per call). Record each result in `build/uploads.json` as
+   `{"assets/Icons/check.svg": {"id": "<id>", "size": <bytes>}}`. Use the size the
+   upload reports when it reports one (the store normalizes SVGs); otherwise give the bare id.
 2. `python3 <skill>/scripts/make_index.py <dir> --title "<Name>" --namespace <Namespace> --uploads <dir>/build/uploads.json --by "<user's name or Claude>"`
-   writes `project/design-system.json` and prints `{file_path, files}`.
-3. ONE Artifact publish: `url`, `root: <dir>`, and the printed `file_path` and `files`
-   exactly (typings go as `text/plain`; the script handles it). Over 255 files: split,
-   index LAST. Never send `tokens.css`, `manifest.json` or `api/`; the page generates them.
-4. Read back `project/design-system.json` to confirm it was stored. If a browser
-   tool is available, open the system and look at Overview and a few component cards.
+   writes `project/design-system.json` and prints the file list in both shapes.
+3. ONE publish of everything it lists, the index included:
+   - `Artifact` tool: `publish` with `url`, `root: <dir>`, and the printed `file_path` and `files`.
+   - `publish_files`: `slug`, `base_version` (from the create result or `get_artifact`) and the
+     printed `publish_files` list as `files` (patch mode, the default).
+   Over the per-call file limit: split, index LAST. Never send `tokens.css`,
+   `manifest.json` or `api/`; the page generates them. If the publish refuses the
+   `.d.ts` typings, publish without them and say so in the report.
+4. Read back `project/design-system.json` (`read` with `path`, or `read_file`) to confirm
+   it was stored. If a browser tool is available, open the system and look at Overview
+   and a few component cards.
 
 ### 10. Report
 Give the link and, briefly: what was built (counts: tokens, components, icons,
@@ -143,8 +164,10 @@ theme, a code export). Don't describe the file mechanics.
 ## Revising an existing system
 
 Follow the type's "Revising a system": read the index and each file you'll change
-first, publish only the changed files, and send the index LAST, rebuilt with
-`make_index.py --existing <read copy>` so every key a person added survives. Rebuild
+first (`list_files` / `read_file`, or the `Artifact` tool's `read`), publish only the changed files, and send the index LAST, rebuilt with
+`make_index.py --existing <read copy>` so every key a person added survives. Swapping a whole asset group
+(e.g. moving to Lucide) adds `--replace-group Icons`; old uploads stay in the store, and only their
+index records go. Rebuild
 affected parts in `<dir>` (re-read them from the artifact if `<dir>` is gone; the
 component source is the assembled `bundle.js`/`bundle.css`), and re-run all three
 checks before publishing. New exceptions still need the user's explicit request.

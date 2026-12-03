@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=410 subtitle="Drop zone · uploading · done · error" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FileUpload · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col', style: { maxWidth: '480px' } },
+  h(F.FileUpload, { label: '{{Trip photos}}', hint: '{{JPG or PNG, up to 10 MB each.}}', multiple: true, accept: 'image/*', files: [
+    { name: '{{sintra-sunset.jpg}}', size: 2400000 },
+    { name: '{{tram-28.png}}', size: 5100000, progress: 64 },
+    { name: '{{group-video.mov}}', size: 48000000, error: '{{Videos aren’t supported yet. Upload a photo instead.}}' }] })
+));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!-- @dsCard group="Data display" height=600 subtitle="The full set, 24px grid, 1.75 stroke" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icon · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-icon-grid' }, F.Icon.names.map(function (n) {
+  return h('div', { key: n, className: 'fw-icon-grid__cell' }, h(F.Icon, { name: n, size: 24 }), h('span', { className: 'fw-icon-grid__name' }, n));
+})));
+</script>
+</body>
+</html>

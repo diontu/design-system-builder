@@ -1,0 +1,15 @@
+<!-- @dsCard group="Navigation" height=200 subtitle="Middle page · first page (no Previous) · last page (no Next)" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Pagination · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.Pagination, { pageCount: 12, defaultPage: 5, label: '{{Expenses, middle page}}' }),
+  h(F.Pagination, { pageCount: 12, defaultPage: 1, label: '{{Expenses, first page}}' }),
+  h(F.Pagination, { pageCount: 12, defaultPage: 12, label: '{{Expenses, last page}}' })));
+</script>
+</body>
+</html>

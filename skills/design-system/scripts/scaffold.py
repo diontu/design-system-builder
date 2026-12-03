@@ -13,13 +13,12 @@ with the CSS class prefix renamed from "fw" to --prefix.
 
 The starter is a STARTING POINT, not the result: restyle styles/*.css to the
 brand's personality (foundations.md: resting style, radius use, density,
-button shape, motion) and keep every state. Previews, READMEs and docs are
-written fresh for each brand. Refuses to overwrite an existing src/.
+button shape, motion) and keep every state. build.py setup calls this and also
+copies the README/preview templates. Refuses to overwrite an existing src/.
 """
 import argparse
 import os
 import re
-import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,8 +38,10 @@ def main():
         sys.exit(f"scaffold: {src} already has files; not overwriting")
     for d in ("project", "build", "src"):
         os.makedirs(os.path.join(root, d), exist_ok=True)
-    shutil.copy(os.path.join(TEMPLATES, "runtime.js"), os.path.join(src, "runtime.js"))
     count = 0
+    runtime = open(os.path.join(TEMPLATES, "runtime.js"), encoding="utf-8").read()
+    with open(os.path.join(src, "runtime.js"), "w", encoding="utf-8") as f:
+        f.write(re.sub(r"(?<![A-Za-z0-9])fw(?=-|\")", a.prefix, runtime))
     for sub in ("components", "styles", "types"):
         os.makedirs(os.path.join(src, sub), exist_ok=True)
         for fn in sorted(os.listdir(os.path.join(TEMPLATES, "starter", sub))):

@@ -10,7 +10,7 @@ function Field(p) {
     p.label ? h("label", { className: "fw-field__label", htmlFor: p.id, id: p.id + "-label" }, p.label,
       p.required ? h("span", { className: "fw-field__req" }, " (required)") : null) : null,
     p.children,
-    p.error ? h("p", { className: "fw-field__error", id: p.id + "-error" }, h(Icon, { name: "alert-circle", size: 16 }), h("span", null, p.error))
+    p.error ? h("p", { className: "fw-field__error", id: p.id + "-error" }, h(Icon, { name: "circle-alert", size: 16 }), h("span", null, p.error))
       : p.hint ? h("p", { className: "fw-field__hint", id: p.id + "-hint" }, p.hint) : null
   );
 }
@@ -43,16 +43,68 @@ var TextArea = React.forwardRef(function TextArea(props, ref) {
     count);
 });
 
-var Select = React.forwardRef(function Select(props, ref) {
+// Select: a select-only combobox (WAI-ARIA APG) so the popup matches Combobox and Menu.
+function Select(props) {
   var autoId = React.useId(), id = props.id || "fw" + autoId.replace(/:/g, "");
-  var rest = omit(props, ["label", "hint", "error", "className", "options", "placeholder", "id"]);
+  var options = (props.options || []).map(function (o) { return typeof o === "string" ? { value: o, label: o } : o; });
+  var sel = useControlled(props.value, props.defaultValue != null ? props.defaultValue : null, props.onChange);
+  var open = React.useState(!!props.defaultOpen);
+  var selIndex = options.findIndex(function (o) { return o.value === sel[0]; });
+  var active = React.useState(Math.max(0, selIndex));
+  var wrap = React.useRef(null), list = React.useRef(null), typed = React.useRef({ q: "", t: 0 });
+  var listId = id + "-list";
+  var current = options[selIndex];
+  useClickOutside(wrap, React.useCallback(function () { open[1](false); }, []), open[0]);
+  React.useEffect(function () {
+    if (!open[0] || !list.current) return;
+    var el = list.current.querySelector("#" + listId + "-" + active[0]);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  }, [open[0], active[0]]);
+  function enabledFrom(i, step) {
+    for (var k = i; k >= 0 && k < options.length; k += step) if (!options[k].disabled) return k;
+    return active[0];
+  }
+  function openAt(i) { active[1](i < 0 ? enabledFrom(0, 1) : i); open[1](true); }
+  function choose(i) { var o = options[i]; if (!o || o.disabled) return; sel[1](o.value); open[1](false); }
+  function onKey(e) {
+    var k = e.key;
+    if (!open[0]) {
+      if (k === "ArrowDown" || k === "ArrowUp" || k === "Enter" || k === " ") { e.preventDefault(); openAt(selIndex); }
+      return;
+    }
+    if (k === "ArrowDown") { e.preventDefault(); active[1](enabledFrom(active[0] + 1, 1)); }
+    else if (k === "ArrowUp") { e.preventDefault(); active[1](enabledFrom(active[0] - 1, -1)); }
+    else if (k === "Home") { e.preventDefault(); active[1](enabledFrom(0, 1)); }
+    else if (k === "End") { e.preventDefault(); active[1](enabledFrom(options.length - 1, -1)); }
+    else if (k === "Enter" || k === " ") { e.preventDefault(); choose(active[0]); }
+    else if (k === "Escape") { e.preventDefault(); open[1](false); }
+    else if (k === "Tab") { choose(active[0]); }
+    else if (k.length === 1 && /\S/.test(k)) {
+      var now = Date.now(); typed.current.q = (now - typed.current.t > 600 ? "" : typed.current.q) + k.toLowerCase(); typed.current.t = now;
+      var hit = options.findIndex(function (o) { return !o.disabled && o.label.toLowerCase().indexOf(typed.current.q) === 0; });
+      if (hit !== -1) active[1](hit);
+    }
+  }
   return h(Field, { id: id, label: props.label, hint: props.hint, error: props.error, required: props.required, className: props.className },
-    h("div", { className: cx("fw-select__box", props.error && "fw-select--error", props.disabled && "fw-select--disabled") },
-      h("select", Object.assign({}, rest, { ref: ref, id: id, className: "fw-input fw-select__native", "aria-invalid": props.error ? true : undefined, "aria-describedby": described(id, props) }),
-        props.placeholder ? h("option", { value: "", disabled: true }, props.placeholder) : null,
-        (props.options || []).map(function (o) { o = typeof o === "string" ? { value: o, label: o } : o; return h("option", { key: o.value, value: o.value, disabled: o.disabled }, o.label); })),
-      h(Icon, { name: "chevron-down", size: 20, className: "fw-select__chevron" })));
-});
+    h("div", { ref: wrap, className: "fw-select" },
+      h("button", { type: "button", id: id, role: "combobox", disabled: props.disabled,
+        "aria-haspopup": "listbox", "aria-expanded": open[0], "aria-controls": listId,
+        "aria-labelledby": id + "-label " + id, "aria-activedescendant": open[0] ? listId + "-" + active[0] : undefined,
+        "aria-invalid": props.error ? true : undefined, "aria-describedby": described(id, props), "aria-required": props.required || undefined,
+        className: cx("fw-select__box", props.error && "fw-select--error", props.disabled && "fw-select--disabled"),
+        onClick: function () { open[0] ? open[1](false) : openAt(selIndex); }, onKeyDown: onKey },
+        current ? h("span", { className: "fw-select__value" }, current.label) : h("span", { className: "fw-select__placeholder" }, props.placeholder || "Choose an option"),
+        h(Icon, { name: "chevron-down", size: 20, className: "fw-select__chevron" })),
+      props.name ? h("input", { type: "hidden", name: props.name, value: sel[0] == null ? "" : sel[0] }) : null,
+      open[0] ? h("ul", { ref: list, id: listId, role: "listbox", tabIndex: -1, className: "fw-listbox", "aria-labelledby": id + "-label" },
+        options.map(function (o, i) {
+          return h("li", { key: o.value, id: listId + "-" + i, role: "option", "aria-selected": o.value === sel[0], "aria-disabled": o.disabled || undefined,
+            className: cx("fw-listbox__option", i === active[0] && "is-active"),
+            onMouseDown: function (e) { e.preventDefault(); choose(i); }, onMouseEnter: function () { if (!o.disabled) active[1](i); } },
+            h("span", null, o.label), o.description ? h("span", { className: "fw-listbox__desc" }, o.description) : null,
+            o.value === sel[0] ? h(Icon, { name: "check", size: 16, className: "fw-listbox__check" }) : null);
+        })) : null));
+}
 
 function Combobox(props) {
   var autoId = React.useId(), id = props.id || "fw" + autoId.replace(/:/g, "");
@@ -82,13 +134,13 @@ function Combobox(props) {
           placeholder: props.placeholder, disabled: props.disabled, value: q[0], autoComplete: "off",
           onChange: function (e) { q[1](e.target.value); open[1](true); active[1](0); }, onKeyDown: onKey, onFocus: function () { open[1](true); } }),
         h("button", { type: "button", tabIndex: -1, className: "fw-combobox__toggle", "aria-label": "Show options", onClick: function () { open[1](!open[0]); }, disabled: props.disabled }, h(Icon, { name: "chevron-down", size: 20 }))),
-      open[0] ? h("ul", { id: listId, role: "listbox", className: "fw-combobox__list", "aria-labelledby": id + "-label" },
+      open[0] ? h("ul", { id: listId, role: "listbox", className: "fw-listbox", "aria-labelledby": id + "-label" },
         shown.length ? shown.map(function (o, i) {
-          return h("li", { key: o.value, id: listId + "-" + i, role: "option", "aria-selected": o.value === sel[0], className: cx("fw-combobox__option", i === active[0] && "is-active"),
+          return h("li", { key: o.value, id: listId + "-" + i, role: "option", "aria-selected": o.value === sel[0], className: cx("fw-listbox__option", i === active[0] && "is-active"),
             onMouseDown: function (e) { e.preventDefault(); choose(o); }, onMouseEnter: function () { active[1](i); } },
-            h("span", null, o.label), o.description ? h("span", { className: "fw-combobox__desc" }, o.description) : null,
-            o.value === sel[0] ? h(Icon, { name: "check", size: 16, className: "fw-combobox__check" }) : null);
-        }) : h("li", { className: "fw-combobox__empty", role: "presentation" }, props.emptyText || "No matches. Try another name.")) : null));
+            h("span", null, o.label), o.description ? h("span", { className: "fw-listbox__desc" }, o.description) : null,
+            o.value === sel[0] ? h(Icon, { name: "check", size: 16, className: "fw-listbox__check" }) : null);
+        }) : h("li", { className: "fw-listbox__empty", role: "presentation" }, props.emptyText || "No matches. Try another name.")) : null));
 }
 
 var Checkbox = React.forwardRef(function Checkbox(props, ref) {
@@ -97,20 +149,20 @@ var Checkbox = React.forwardRef(function Checkbox(props, ref) {
   React.useImperativeHandle(ref, function () { return inner.current; });
   React.useEffect(function () { if (inner.current) inner.current.indeterminate = !!props.indeterminate; }, [props.indeterminate]);
   var rest = omit(props, ["label", "description", "error", "indeterminate", "className", "id"]);
-  return h("div", { className: cx("fw-checkbox", props.error && "fw-checkbox--error", props.className) },
+  return h("div", { className: cx("fw-checkbox", props.error && "fw-checkbox--error", props.disabled && "is-disabled", props.className) },
     h("span", { className: "fw-checkbox__control" },
       h("input", Object.assign({}, rest, { ref: inner, id: id, type: "checkbox", className: "fw-checkbox__input", "aria-invalid": props.error ? true : undefined, "aria-describedby": props.description || props.error ? id + "-desc" : undefined })),
       h("span", { className: "fw-checkbox__box", "aria-hidden": true }, h(Icon, { name: props.indeterminate ? "minus" : "check", size: 16 }))),
     h("span", { className: "fw-checkbox__text" },
       h("label", { htmlFor: id, className: "fw-checkbox__label" }, props.label),
-      props.error ? h("span", { id: id + "-desc", className: "fw-field__error" }, h(Icon, { name: "alert-circle", size: 16 }), props.error)
+      props.error ? h("span", { id: id + "-desc", className: "fw-field__error" }, h(Icon, { name: "circle-alert", size: 16 }), props.error)
         : props.description ? h("span", { id: id + "-desc", className: "fw-checkbox__desc" }, props.description) : null));
 });
 
 function Radio(props) {
   var autoId = React.useId(), id = props.id || "fw" + autoId.replace(/:/g, "");
   var rest = omit(props, ["label", "description", "className", "id"]);
-  return h("div", { className: cx("fw-radio", props.className) },
+  return h("div", { className: cx("fw-radio", props.disabled && "is-disabled", props.className) },
     h("span", { className: "fw-radio__control" },
       h("input", Object.assign({}, rest, { id: id, type: "radio", className: "fw-radio__input", "aria-describedby": props.description ? id + "-desc" : undefined })),
       h("span", { className: "fw-radio__dot", "aria-hidden": true })),
@@ -128,13 +180,13 @@ function RadioGroup(props) {
     h("div", { className: "fw-radio-group__options" }, options.map(function (o) {
       return h(Radio, { key: o.value, name: name, value: o.value, label: o.label, description: o.description, disabled: props.disabled || o.disabled, checked: st[0] === o.value, onChange: function () { st[1](o.value); } });
     })),
-    props.error ? h("p", { className: "fw-field__error" }, h(Icon, { name: "alert-circle", size: 16 }), props.error) : props.hint ? h("p", { className: "fw-field__hint" }, props.hint) : null);
+    props.error ? h("p", { className: "fw-field__error" }, h(Icon, { name: "circle-alert", size: 16 }), props.error) : props.hint ? h("p", { className: "fw-field__hint" }, props.hint) : null);
 }
 
 function Switch(props) {
   var autoId = React.useId(), id = props.id || "fw" + autoId.replace(/:/g, "");
   var st = useControlled(props.checked, !!props.defaultChecked, props.onChange);
-  return h("div", { className: cx("fw-switch", props.className) },
+  return h("div", { className: cx("fw-switch", props.disabled && "is-disabled", props.className) },
     h("button", { type: "button", id: id, role: "switch", "aria-checked": !!st[0], disabled: props.disabled, className: "fw-switch__track", "aria-describedby": props.description ? id + "-desc" : undefined,
       onClick: function () { st[1](!st[0]); } }, h("span", { className: "fw-switch__thumb" })),
     h("span", { className: "fw-checkbox__text" },
@@ -235,11 +287,11 @@ function FileUpload(props) {
       h("input", { id: id, type: "file", className: "fw-sr-only", accept: props.accept, multiple: props.multiple, disabled: props.disabled, "aria-describedby": id + "-hint",
         onChange: function (e) { take(e.target.files); } }),
       h("span", { id: id + "-hint", className: "fw-field__hint" }, props.hint)),
-    props.error ? h("p", { className: "fw-field__error" }, h(Icon, { name: "alert-circle", size: 16 }), props.error) : null,
+    props.error ? h("p", { className: "fw-field__error" }, h(Icon, { name: "circle-alert", size: 16 }), props.error) : null,
     files.length ? h("ul", { className: "fw-file-upload__list", "aria-label": "Uploaded files" }, files.map(function (f) {
       var done = f.progress == null || f.progress >= 100;
       return h("li", { key: f.name, className: cx("fw-file-upload__item", f.error && "has-error") },
-        h(Icon, { name: f.error ? "alert-circle" : done ? "check-circle" : "upload", size: 20, className: "fw-file-upload__status" }),
+        h(Icon, { name: f.error ? "circle-alert" : done ? "circle-check" : "upload", size: 20, className: "fw-file-upload__status" }),
         h("div", { className: "fw-file-upload__meta" },
           h("span", { className: "fw-file-upload__name" }, f.name),
           h("span", { className: "fw-file-upload__size" }, f.error ? f.error : done ? formatBytes(f.size) : "Uploading, " + f.progress + "%"),

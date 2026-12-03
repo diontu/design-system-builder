@@ -42,7 +42,7 @@ backdrop blur) or neon glows (colored outer `box-shadow` halos).
 **AP-VIS-03 [lint]: Don't** use emoji as icons, bullets or decoration in
 components, previews or docs.
 *Why:* rendering differs by platform, screen readers read them aloud, tone becomes unserious.
-**Do instead:** the system's `Icon` set. Emoji only if the brand voice says so (that is an exception).
+**Do instead:** the system's `Icon` set (Lucide by default). Emoji only if the brand voice says so (that is an exception).
 
 **AP-VIS-04 [lint]: Don't** use a colored left-border accent on cards or
 callouts (`border-left: 4px solid …`).

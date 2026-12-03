@@ -141,6 +141,18 @@ def main():
             font_sizes.add(str(s.get("fontSize")))
             if s.get("name") and not NAME_RE.match(s["name"]):
                 R.add("FORMAT", s["name"], "tokens.json", f"bad type style name {s['name']!r}")
+    fonts = tokens.get("type", {}).get("fonts", [])
+    groups0 = tokens.get("type", {}).get("groups", [])
+    if fonts:
+        first = groups0[0] if groups0 else {}
+        listed = {s.get("name") for s in first.get("styles", [])}
+        if first.get("name") != "Font files":
+            R.add("FORMAT", "*", "tokens.json", 'the first type group must be "Font files" so the font files show at the top of Typography')
+        else:
+            slug = lambda s: re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
+            listed |= {slug(n) for n in listed if n}
+            for fam in sorted(f.get("family") for f in fonts if f.get("family") not in listed and slug(f.get("family")) not in listed):
+                R.add("FORMAT", "*", "tokens.json", f'"Font files" group has no style for {fam!r}')
     if len(font_sizes) > 12:
         R.add("AP-SYS-03", "*", "tokens.json", f"{len(font_sizes)} distinct font sizes; keep the scale tight")
 
@@ -160,8 +172,15 @@ def main():
         m = re.search(r"border(-[a-z-]+)?-radius\s*:\s*([^;]+)", line)
         if m:
             for v in re.split(r"\s+", m.group(2).strip()):
-                if v and not (v.startswith("var(--radius") or v in ("0", "50%", "inherit", "999px", "9999px") or v.startswith("calc(var(--radius")):
-                    R.add("AP-VIS-06", "*", where, f"radius {v!r} is not a radius token")
+                if v and not (v.startswith("var(--radius") or v.startswith(f"var(--{pfx}-radius-") or v in ("0", "50%", "inherit", "999px", "9999px") or v.startswith("calc(var(--radius")):
+                    R.add("AP-VIS-06", "*", where, f"radius {v!r} is not a radius token or dial")
+        # brand dials (00-base.css :root) must resolve to tokens
+        m = re.search(rf"--{pfx}-radius-[a-z]+\s*:\s*([^;]+)", line)
+        if m and not re.match(rf"var\(--(radius-|{pfx}-radius-)|0\b", m.group(1).strip()):
+            R.add("AP-VIS-06", "*", where, f"dial {m.group(0).strip()!r} must be a radius token")
+        m = re.search(rf"--{pfx}-resting-shadow\s*:\s*([^;]+)", line)
+        if m and not re.match(r"none\b|var\(--shadow-", m.group(1).strip()):
+            R.add("AP-VIS-05", "*", where, f"dial {m.group(0).strip()!r} must be none or a shadow token")
         if RAW_STEP_RE.search(line):
             R.add("AP-COLOR-02", "*", where, "raw palette step in a component; use a semantic token")
         # every declaration on the line (rules are often written on one line), selectors stripped

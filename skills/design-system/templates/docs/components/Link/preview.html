@@ -1,0 +1,17 @@
+<!-- @dsCard group="Actions" height=96 subtitle="Inline · standalone · external" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Link · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h('p', { style: { margin: 0 } }, '{{Costs are split evenly unless you }}', h(F.Link, { href: '#' }, '{{set custom shares}}'), '.'),
+  h('div', { className: 'fw-demo', style: { padding: 0, gap: 'var(--space-6)' } },
+    h(F.Link, { href: '#', standalone: true }, '{{See all trips}}'),
+    h(F.Link, { href: 'https://example.org', external: true }, '{{Park opening hours}}'))
+));
+</script>
+</body>
+</html>

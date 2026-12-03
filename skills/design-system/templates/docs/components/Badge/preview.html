@@ -1,0 +1,16 @@
+<!-- @dsCard group="Data display" height=80 subtitle="Every tone · dot · icon" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Badge · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo' },
+  h(F.Badge, null, '{{Draft}}'), h(F.Badge, { tone: 'primary' }, '{{Planning}}'), h(F.Badge, { tone: 'accent' }, '{{New}}'),
+  h(F.Badge, { tone: 'success', icon: 'check' }, '{{Booked}}'), h(F.Badge, { tone: 'warning', icon: 'triangle-alert' }, '{{Needs votes}}'),
+  h(F.Badge, { tone: 'danger', icon: 'circle-alert' }, '{{Payment failed}}'), h(F.Badge, { tone: 'info', dot: true }, '{{2 online}}')
+));
+</script>
+</body>
+</html>

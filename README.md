@@ -11,7 +11,8 @@ fonts, logo, things to avoid). Claude then builds and publishes:
   semantic tokens (`surface`, `text`, `primary`, `on-primary`, `primary-soft`,
   `primary-text`…). There are light and dark themes, and every text pair is checked for WCAG AA.
 - **Foundations**: type scale with real font files, spacing, radius, shadows,
-  control sizes, motion, z-index, breakpoints, layout grid, and an icon set.
+  control sizes, motion, z-index, breakpoints, layout grid, and [Lucide](https://lucide.dev) icons
+  (or your own set).
 - **38 components** with live previews, every state, keyboard support, and a
   README each: Button, IconButton, Link, TextField, TextArea, Select, Combobox,
   Checkbox, RadioGroup, Switch, Slider, DatePicker, FileUpload, Tabs,
@@ -58,15 +59,19 @@ skills/design-system/
   SKILL.md               the workflow
   references/            interview, foundations, color, components, content, anti-patterns
   scripts/
+    build.py             one-command pipeline: setup (everything below up to icons + tokens.json),
+                         docs (fills the doc templates with the brand's wording), check (all checks)
     scaffold.py          copies the tested component starter kit into a new system
     make_palette.py      role-organized OKLCH scales + semantic tokens, contrast-checked
     fetch_fonts.py       Google Fonts → real woff2 files
+    fetch_icons.py       Lucide icons (pinned version) + license notice
     assemble.py          src/ → components/bundle.js, bundle.css, index.d.ts
     check_contrast.py    every text/UI pair, every theme (WCAG AA)
     lint_system.py       the anti-pattern list + the artifact's file format
     render_check.py      headless render of every preview, light and dark, with screenshots
     make_index.py        the system's index + the publish file map
-  templates/             runtime.js, starter/ (38 components), README.template.md
+  templates/             runtime.js, starter/ (38 components, with brand dials), docs/ (README and
+                         preview templates), tokens-base.json, README.template.md
 ```
 
 ## License

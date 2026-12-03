@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=230 subtitle="Checked · description · indeterminate · error · disabled" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkbox · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--col' },
+  h(F.Checkbox, { label: '{{Everyone in the group}}', indeterminate: true }),
+  h(F.Checkbox, { label: '{{Maya Chen}}', defaultChecked: true, description: '{{Joins on Day 2}}' }),
+  h(F.Checkbox, { label: '{{Jonas Weber}}' }),
+  h(F.Checkbox, { label: '{{I agree to split costs evenly}}', error: '{{Agree to the split to save the budget.}}' }),
+  h(F.Checkbox, { label: '{{Book rooms together (closed for this trip)}}', disabled: true })
+));
+</script>
+</body>
+</html>

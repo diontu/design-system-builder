@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=380 subtitle="Open list · placeholder · error · disabled" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Select · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--top', style: { display: 'grid', gridTemplateColumns: '{{1fr 1fr}}', alignItems: 'start' } },
+  h(F.Select, { label: '{{Split costs}}', defaultValue: 'even', defaultOpen: true, options: [{ value: 'even', label: '{{Evenly}}' }, { value: 'shares', label: '{{By custom shares}}' }, { value: 'payer', label: '{{Payer covers it}}' }, { value: 'item', label: '{{By item}}', disabled: true }] }),
+  h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' } },
+    h(F.Select, { label: '{{Currency}}', placeholder: '{{Choose a currency}}', options: ['{{EUR}}', '{{USD}}', '{{GBP}}'], error: '{{Choose a currency to split costs.}}' }),
+    h(F.Select, { label: '{{Trip owner}}', defaultValue: 'p1', disabled: true, hint: '{{Only the owner can hand the trip over.}}', options: [{ value: 'p1', label: '{{Maya Chen}}' }] }))
+));
+</script>
+</body>
+</html>

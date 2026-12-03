@@ -1,0 +1,15 @@
+<!-- @dsCard group="Data display" height=90 subtitle="Sizes · initials · status · group overflow" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Avatar · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo' },
+  h(F.Avatar, { name: '{{Maya Chen}}', size: 'xs' }), h(F.Avatar, { name: '{{Jonas Weber}}', size: 'sm' }), h(F.Avatar, { name: '{{Priya Nair}}', status: 'online' }), h(F.Avatar, { name: '{{Sam Okafor}}', size: 'lg', status: 'away' }),
+  h(F.AvatarGroup, { size: 'md', max: 4, people: [{ name: '{{Maya Chen}}' }, { name: '{{Jonas Weber}}' }, { name: '{{Priya Nair}}' }, { name: '{{Sam Okafor}}' }, { name: '{{Lea Novak}}' }, { name: '{{Tom Reyes}}' }] })
+));
+</script>
+</body>
+</html>

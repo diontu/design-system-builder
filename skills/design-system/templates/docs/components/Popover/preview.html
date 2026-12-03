@@ -1,0 +1,16 @@
+<!-- @dsCard group="Overlays" height=260 subtitle="Open with rich content" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Popover · preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var F = window.{{=NS}}, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'fw-demo fw-demo--top' },
+  h(F.Popover, { defaultOpen: true, label: '{{Cost details}}', title: '{{Cabin, 3 nights}}', trigger: h(F.Button, { iconEnd: 'chevron-down' }, '{{$552 total}}') },
+    h('p', { style: { margin: '{{0 0 var(--space-3)}}', color: 'var(--text-muted)' } }, '{{$92 per person a night, split evenly between 6 people.}}'),
+    h(F.Link, { href: '#', standalone: true }, '{{Change the split}}'))
+));
+</script>
+</body>
+</html>

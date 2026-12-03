@@ -1,4 +1,22 @@
 /* Base: page defaults, helpers, focus and motion rules shared by every component. */
+
+/* BRAND DIALS: the brand's shape and resting style. Set these from the brief
+   (foundations.md, Personality → decisions); every component reads them, so
+   this block is usually the only restyle needed. Values must be tokens.
+   Playful: --fw-radius-button: var(--radius-full). Editorial: control/container var(--radius-sm).
+   Soft and elevated: --fw-resting-border: 0; --fw-resting-shadow: var(--shadow-sm). */
+:root {
+  --fw-radius-control: var(--radius-md);     /* inputs, selects, nav items, pagination, alerts */
+  --fw-radius-button: var(--fw-radius-control); /* buttons and icon buttons */
+  --fw-radius-item: var(--radius-sm);        /* menu and list options, small icon buttons, checkboxes, tooltips */
+  --fw-radius-popup: var(--radius-md);       /* menus and select/combobox dropdowns */
+  --fw-radius-container: var(--radius-lg);   /* cards, tables, dialogs, drawers, popovers, toasts, drop zones */
+  --fw-radius-chip: var(--radius-full);      /* badges, tags, counts */
+  --fw-resting-border: 1px solid var(--border); /* cards and tables at rest */
+  --fw-resting-shadow: none;
+  --fw-weight-label: 600;                    /* buttons, tabs, nav items, pagination */
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 24px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 .fw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

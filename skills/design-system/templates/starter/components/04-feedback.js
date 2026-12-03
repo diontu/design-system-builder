@@ -1,7 +1,7 @@
 // Feedback: Alert, Toast, ProgressBar, Spinner, Skeleton, EmptyState
 // @export Alert, Toast, ProgressBar, Spinner, Skeleton, EmptyState
 
-var TONE_ICON = { info: "info", success: "check-circle", warning: "alert-triangle", danger: "alert-circle", neutral: "info" };
+var TONE_ICON = { info: "info", success: "circle-check", warning: "triangle-alert", danger: "circle-alert", neutral: "info" };
 
 function Alert(props) {
   var tone = props.tone || "info";
