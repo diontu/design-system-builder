@@ -214,7 +214,7 @@ def ms(v):
 def collect_marks(docs, tokens_path):
     out = {}
     for comp_dir in sorted(glob.glob(os.path.join(docs, "components", "*/"))):
-        comp = os.path.basename(comp_dir.rstrip("/"))
+        comp = os.path.basename(os.path.normpath(comp_dir))
         keys = []
         for fn in ("README.md", "preview.html"):
             p = os.path.join(comp_dir, fn)
@@ -292,7 +292,7 @@ def write_copy_guide(docs_dir, guide_path):
            "instructions: replace them with real text. `icon:` keys take a Lucide name that is in",
            "assets/Icons (add more with setup --icons). Strings shown together must stay consistent.",
            ""]
-    groups = [(os.path.basename(d.rstrip("/")), [os.path.join(d, "README.md"), os.path.join(d, "preview.html")])
+    groups = [(os.path.basename(os.path.normpath(d)), [os.path.join(d, "README.md"), os.path.join(d, "preview.html")])
               for d in sorted(glob.glob(os.path.join(docs_dir, "components", "*/")))]
     groups += [(os.path.basename(p), [p]) for p in sorted(glob.glob(os.path.join(docs_dir, "project", "*.md")))]
     for name, files in groups:
@@ -347,7 +347,7 @@ def docs(a):
         return MARK.sub(rep, text)
 
     for comp_dir in sorted(glob.glob(os.path.join(root, "build", "docs", "components", "*/"))):
-        comp = os.path.basename(comp_dir.rstrip("/"))
+        comp = os.path.basename(os.path.normpath(comp_dir))
         dest = os.path.join(root, "project", "components", comp)
         os.makedirs(dest, exist_ok=True)
         for fn in ("README.md", "preview.html"):

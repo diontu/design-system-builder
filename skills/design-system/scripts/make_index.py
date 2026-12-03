@@ -53,7 +53,7 @@ def main():
     missing = []
     for dirpath, _, files in os.walk(os.path.join(proj, "assets")):
         for fn in files:
-            rel = os.path.relpath(os.path.join(dirpath, fn), proj)
+            rel = os.path.relpath(os.path.join(dirpath, fn), proj).replace(os.sep, "/")
             if BINARY_ASSET.search(fn) and rel not in uploads:
                 missing.append(rel)
     if missing:
@@ -105,7 +105,7 @@ def main():
     for dirpath, dirs, fns in os.walk(proj):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         for fn in fns:
-            rel = os.path.relpath(os.path.join(dirpath, fn), proj)
+            rel = os.path.relpath(os.path.join(dirpath, fn), proj).replace(os.sep, "/")
             if fn.startswith(".") or rel == "design-system.json" or rel in GENERATED or rel.startswith("api/") or rel in uploads:
                 continue
             # the Artifact tool serves .ts/.tsx only with an explicit text type

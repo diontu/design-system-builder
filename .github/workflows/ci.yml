@@ -15,21 +15,27 @@ concurrency:
 
 jobs:
   repo:
-    name: Repo checks (Python ${{ matrix.python }})
+    name: Repo checks (Python 3.13)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        # 3.9 is what Apple's command-line tools install on macOS; the scripts must run there
-        python: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.13"
+      - run: python tests/check_repo.py
+
+  repo-py39:
+    # 3.9 is what Apple's command-line tools install on macOS; the scripts must run there.
+    # setup-python no longer offers it on current runners, so use the official image.
+    name: Repo checks (Python 3.9)
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
+    steps:
+      - uses: actions/checkout@v4
       - run: python tests/check_repo.py
 
   build:
-    name: Build and check a system (${{ matrix.os }}, ${{ matrix.browser }})
+    name: Build and check a system (${{ matrix.os }}, ${{ matrix.browser }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -37,14 +43,18 @@ jobs:
         include:
           - { os: ubuntu-latest, python: "3.12", browser: chromium }
           - { os: ubuntu-latest, python: "3.12", browser: firefox }
-          - { os: ubuntu-latest, python: "3.9", browser: chromium }
+          # "system" = the runner's /usr/bin/python3: Apple's Python 3.9, what most Macs have
+          - { os: macos-latest, python: system, browser: chromium }
           - { os: macos-latest, python: "3.12", browser: chromium }
           - { os: windows-latest, python: "3.12", browser: chromium }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: matrix.python != 'system'
         with:
           python-version: ${{ matrix.python }}
+      - name: Python version
+        run: ${{ matrix.python == 'system' && '/usr/bin/python3' || 'python' }} --version
 
       - name: Requirements check (shell)
         if: runner.os != 'Windows'
@@ -55,10 +65,10 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File skills/design-system/scripts/preflight.ps1
 
       - name: Build the fixture from scratch and run every check
-        run: python tests/build_fixture.py "${{ runner.temp }}/fixture" --browser ${{ matrix.browser }}
+        run: ${{ matrix.python == 'system' && '/usr/bin/python3' || 'python' }} tests/build_fixture.py "${{ runner.temp }}/fixture" --browser ${{ matrix.browser }}
 
       - name: Prove the checks catch broken systems
-        run: python tests/run_negative.py "${{ runner.temp }}/fixture"
+        run: ${{ matrix.python == 'system' && '/usr/bin/python3' || 'python' }} tests/run_negative.py "${{ runner.temp }}/fixture"
 
       - name: Upload screenshots
         if: always()

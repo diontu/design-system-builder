@@ -36,6 +36,12 @@ for p in sorted(glob.glob(os.path.join(REPO, "**", "*.py"), recursive=True)):
     except SyntaxError as e:
         fail(f"{os.path.relpath(p, REPO)} doesn't compile on Python {sys.version.split()[0]}: line {e.lineno}: {e.msg}")
 
+# Windows paths: a folder from glob("*/") ends in a backslash there, and relpath uses backslashes
+for p in sorted(glob.glob(os.path.join(SKILL, "scripts", "*.py"))):
+    for n, line in enumerate(read(p).splitlines(), 1):
+        if 'rstrip("/")' in line:
+            fail(f"scripts/{os.path.basename(p)}:{n}: rstrip(\"/\") misses Windows' backslash; use os.path.normpath")
+
 # manifests
 plugin = json.loads(read(os.path.join(REPO, ".claude-plugin", "plugin.json")))
 market = json.loads(read(os.path.join(REPO, ".claude-plugin", "marketplace.json")))
