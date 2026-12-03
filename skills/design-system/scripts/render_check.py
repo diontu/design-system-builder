@@ -237,6 +237,11 @@ def serve(root, reports):
     GET /__wait?ids=1,2 answers once those previews reported, so a gallery's load event
     (and the screenshot taken on it) waits for every preview in it."""
     class H(SimpleHTTPRequestHandler):
+        # fixed types: on Windows the defaults come from the registry, which can map .js to text/plain
+        extensions_map = dict(SimpleHTTPRequestHandler.extensions_map, **{
+            ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json",
+            ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff"})
+
         def __init__(self, *args, **kw):
             super().__init__(*args, directory=root, **kw)
 
@@ -271,7 +276,10 @@ def serve(root, reports):
                 return
             super().do_GET()
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 512  # the default (5) refuses connections under a burst of previews on Windows
+
+    httpd = Server(("127.0.0.1", 0), H)
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
